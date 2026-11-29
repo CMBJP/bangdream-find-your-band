@@ -1,0 +1,254 @@
+[
+  {
+    "id": "poppin-party",
+    "name": "Poppin'Party",
+    "name_ko": "포핀파티",
+    "primary_color": "#FF3377",
+    "rgb": [
+      255,
+      51,
+      119
+    ],
+    "alternative_color": null,
+    "color_source": "https://wikiwiki.jp/gbp_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": null,
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/poppin-party.svg",
+    "logo_path": "logos/poppin-party.svg",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream.com/artist/",
+    "official_image_reference": "https://en.bang-dream.com/wordpress/wp-content/themes/en_bang-dream_v0/assets/images/common/artists/poppinparty/logo.png"
+  },
+  {
+    "id": "afterglow",
+    "name": "Afterglow",
+    "name_ko": "애프터글로우",
+    "primary_color": "#EE3344",
+    "rgb": [
+      238,
+      51,
+      68
+    ],
+    "alternative_color": "#E53344",
+    "color_source": "https://wikiwiki.jp/gbp_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": "https://bangdream.tano.asia/colors/colors/",
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/afterglow.svg",
+    "logo_path": "logos/afterglow.svg",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream.com/artist/",
+    "official_image_reference": "https://bushiroad-store.com/cdn/shop/collections/search_1800_1800_icon_02.jpg?v=1749022605"
+  },
+  {
+    "id": "pastel-palettes",
+    "name": "Pastel＊Palettes",
+    "name_ko": "파스텔 팔레트",
+    "primary_color": "#33DDAA",
+    "rgb": [
+      51,
+      221,
+      170
+    ],
+    "alternative_color": null,
+    "color_source": "https://wikiwiki.jp/gbp_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": null,
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/pastel-palettes.svg",
+    "logo_path": "logos/pastel-palettes.svg",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream.com/artist/",
+    "official_image_reference": null
+  },
+  {
+    "id": "roselia",
+    "name": "Roselia",
+    "name_ko": "로젤리아",
+    "primary_color": "#3344AA",
+    "rgb": [
+      51,
+      68,
+      170
+    ],
+    "alternative_color": null,
+    "color_source": "https://wikiwiki.jp/gbp_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": null,
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/roselia.svg",
+    "logo_path": "logos/roselia.svg",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream.com/artist/",
+    "official_image_reference": "https://bushiroad-music.com/renew/3d7c631a-d3cc-486c-9b84-1b9cea41f95c.jpg"
+  },
+  {
+    "id": "hello-happy-world",
+    "name": "Hello, Happy World!",
+    "name_ko": "헬로, 해피 월드!",
+    "primary_color": "#FFC02A",
+    "rgb": [
+      255,
+      192,
+      42
+    ],
+    "alternative_color": "#FFDD00",
+    "color_source": "https://wikiwiki.jp/gbp_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": "https://bangdream.tano.asia/colors/colors/",
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/hello-happy-world.svg",
+    "logo_path": "logos/hello-happy-world.svg",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream.com/artist/",
+    "official_image_reference": "https://bang-dream.bushimo.jp/bs3/assets/images/common/hello-happy-world/logo.png"
+  },
+  {
+    "id": "morfonica",
+    "name": "Morfonica",
+    "name_ko": "모르포니카",
+    "primary_color": "#33AAFF",
+    "rgb": [
+      51,
+      170,
+      255
+    ],
+    "alternative_color": null,
+    "color_source": "https://wikiwiki.jp/gbp_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": null,
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/morfonica.svg",
+    "logo_path": "logos/morfonica.svg",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream.com/artist/",
+    "official_image_reference": "https://bang-dream-gbp-en.bushiroad.com/wordpress/wp-content/themes/bang-dream_gbp/morfonica/assets/images/pc/index/logo.png"
+  },
+  {
+    "id": "raise-a-suilen",
+    "name": "RAISE A SUILEN",
+    "name_ko": "레이즈 어 스이렌",
+    "primary_color": "#22CCCC",
+    "rgb": [
+      34,
+      204,
+      204
+    ],
+    "alternative_color": "#33CCCC",
+    "color_source": "https://wikiwiki.jp/gbp_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": "https://bangdream.tano.asia/colors/colors/",
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/raise-a-suilen.svg",
+    "logo_path": "logos/raise-a-suilen.svg",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream.com/artist/",
+    "official_image_reference": "https://s3-ap-northeast-1.amazonaws.com/bang-dream-portal/1063d32f-c932-4eda-8bc6-8827e0edbfb5.png"
+  },
+  {
+    "id": "mygo",
+    "name": "MyGO!!!!!",
+    "name_ko": "마이고",
+    "primary_color": "#3288BB",
+    "rgb": [
+      50,
+      136,
+      187
+    ],
+    "alternative_color": "#3388BB",
+    "color_source": "https://wikiwiki.jp/on_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": "https://bangdream.tano.asia/colors/colors/",
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/mygo.svg",
+    "logo_path": "logos/mygo.svg",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream-on.bushimo.jp/",
+    "official_image_reference": null
+  },
+  {
+    "id": "ave-mujica",
+    "name": "Ave Mujica",
+    "name_ko": "아베 무지카",
+    "primary_color": "#881144",
+    "rgb": [
+      136,
+      17,
+      68
+    ],
+    "alternative_color": null,
+    "color_source": "https://wikiwiki.jp/on_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": null,
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/ave-mujica.webp",
+    "logo_path": "logos/ave-mujica.webp",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream-on.bushimo.jp/",
+    "official_image_reference": "https://bang-dream.com/2025/renew/a747f000-60c6-4991-ad75-7d61f6808e67.png"
+  },
+  {
+    "id": "yumemita",
+    "name": "夢限大みゅーたいぷ",
+    "name_ko": "무겐다이 뮤타입",
+    "primary_color": "#EC7384",
+    "rgb": [
+      236,
+      115,
+      132
+    ],
+    "alternative_color": "#FF7788",
+    "color_source": "https://wikiwiki.jp/on_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": "https://bangdream.tano.asia/colors/colors/",
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/yumemita.webp",
+    "logo_path": "logos/yumemita.webp",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream-on.bushimo.jp/",
+    "official_image_reference": null
+  },
+  {
+    "id": "millsage",
+    "name": "millsage",
+    "name_ko": "밀사지",
+    "primary_color": "#AA22EE",
+    "rgb": [
+      170,
+      34,
+      238
+    ],
+    "alternative_color": null,
+    "color_source": "https://wikiwiki.jp/on_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": null,
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/millsage.webp",
+    "logo_path": "logos/millsage.webp",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream-on.bushimo.jp/",
+    "official_image_reference": null
+  },
+  {
+    "id": "ikka-dumb-rock",
+    "name": "一家Dumb Rock!",
+    "name_ko": "잇카 덤 록!",
+    "primary_color": "#FFAA33",
+    "rgb": [
+      255,
+      170,
+      51
+    ],
+    "alternative_color": null,
+    "color_source": "https://wikiwiki.jp/on_database/%E3%83%90%E3%83%B3%E3%83%89%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%20%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%AB%E3%83%A9%E3%83%BC",
+    "alternative_color_source": null,
+    "color_status": "community_reference_not_official_hex_spec",
+    "logo_url": "https://api.bandori.fans/v1/images/bands/ikka-dumb-rock.webp",
+    "logo_path": "logos/ikka-dumb-rock.webp",
+    "logo_status": "not_downloaded",
+    "logo_source_page": "https://bandori.fans/en/bands/yumemita",
+    "official_reference_page": "https://bang-dream-on.bushimo.jp/",
+    "official_image_reference": null
+  }
+]

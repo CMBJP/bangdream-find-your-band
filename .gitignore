@@ -1,0 +1,37 @@
+# 로컬 환경과 자격 증명
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc
+credentials.json
+credentials-*.json
+service-account*.json
+.openai/
+
+# 의존성, 캐시, 빌드 및 테스트 출력
+node_modules/
+.cache/
+.vite/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+*.log
+!docs/references/scoring-test.log
+
+# 운영체제와 편집기
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

@@ -1,0 +1,75 @@
+import {stageScene,officialUrl} from './stage.mjs';
+import {groups,score,pad} from './shared.mjs';
+import {tag} from './opening.mjs';
+const value = (profile,axis) => profile[axis.group][Number(axis.id.slice(1))-1];
+function tendency(axis,x) {
+  if (axis.group==='M') return x===3?'보통':x<3?'낮은 선호':'높은 선호';
+  return x===3?'두 방향의 균형':x<3?axis.low:axis.high;
+}
+function reasons(model,profile,band) {
+  const known=model.axes.map(a=>({a,u:value(profile,a),b:value(band.profile,a)}))
+    .filter(d=>d.u!==null).map(d=>({...d,gap:Math.abs(d.u-d.b)}));
+  const closest=known.slice().sort((x,y)=>x.gap-y.gap || Math.abs(y.u-3)-Math.abs(x.u-3)).slice(0,2);
+  const different=known.slice().sort((x,y)=>y.gap-x.gap)[0];
+  const line=({a,u,b,gap})=>{
+    let explanation;
+    if(a.group==='M') {
+      if(u===3) explanation='이 소리에 대한 내 선호는 보통이에요.';
+      else if(u>3 && b>3) explanation='내가 즐기는 음악적 특징이 이 밴드의 사운드에서도 두드러져요.';
+      else if(u<3 && b<3) explanation='내가 덜 찾는 음악적 특징의 비중이 이 밴드에서도 낮아요.';
+      else explanation='내 선호도와 밴드에서 이 소리가 두드러지는 정도에 차이가 있어요.';
+    } else if(u===3 && b===3) explanation='나와 밴드 모두 두 방향 사이의 가운데에 있어요.';
+    else if(u===3) explanation='나는 두 방향 사이에서 균형을 보였고, 밴드는 ‘'+tendency(a,b)+'’ 쪽에 더 가까워요.';
+    else if(b===3) explanation='나는 ‘'+tendency(a,u)+'’ 쪽에 기울고, 밴드는 두 방향 사이의 가운데에 있어요.';
+    else if((u-3)*(b-3)>0) explanation='나와 밴드 모두 ‘'+tendency(a,u)+'’ 쪽에 가까워요.';
+    else explanation='나는 ‘'+tendency(a,u)+'’, 밴드는 ‘'+tendency(a,b)+'’ 쪽에 가까워요.';
+    return `<p><strong>${a.label}</strong> · ${explanation}<br><small>나 ${u}점 · 밴드 ${b}점 · 차이 ${gap}점</small></p>`;
+  };
+  return closest.map(line).join('') + (different.gap>0&&!closest.includes(different)?'<h4>가장 다른 점</h4>'+line(different):'');
+}
+function valueAnalysis(model,profile) {
+  const axes=model.axes.filter(a=>a.group==='V');
+  const top=axes.slice().sort((a,b)=>Math.abs(value(profile,b)-3)-Math.abs(value(profile,a)-3)).slice(0,2);
+  if (top.every(a=>value(profile,a)===3)) return '여섯 가치관 지표 모두 가운데에 있어요. 두 방향 사이에서 한쪽으로 기울지 않는 응답 패턴이에요.';
+  return top.filter(a=>value(profile,a)!==3).map(a=>`${a.label}에서는 ‘${tendency(a,value(profile,a))}’ 쪽에 ${Math.abs(value(profile,a)-3)<=.5?'조금 ':''}더 가까워요.`).join(' ');
+}
+function graph(model,profiles) {
+  return `<div class="legend">${profiles.map((p,i)=>`<span class="key k${i}">${p.label}</span>`).join('')}</div>`+Object.entries(groups).map(([g,name])=>`<h4>${name}</h4>${model.axes.filter(a=>a.group===g).map(a=>`<div class="axis"><div class="axishead"><b>${a.label}</b><small>${profiles.map(p=>value(p.profile,a)??'판단 불가').join(' / ')}</small></div><div class="rail" aria-hidden="true">${profiles.map((p,i)=>value(p.profile,a)===null?'':`<i class="dot d${i}" style="left:${(value(p.profile,a)-1)*25}%"></i>`).join('')}</div><div class="endpoints"><span>${a.low}</span><span>${a.high}</span></div></div>`).join('')}`).join('');
+}
+function rankList(rows,all,bands) {
+  return `<ol class="ranks">${rows.map(r=>{const b=bands.find(b=>b.id===r.id);const tie=all.filter(x=>x.rank===r.rank).length>1;return `<li><b class="ranknum">${tie?'공동 ':''}${pad(r.rank)}</b><strong>${b.name}</strong><em>${score(r.score)}<small>점</small></em></li>`;}).join('')}</ol>`;
+}
+export function favoriteBlock(bands,result,model,id) {
+  if (!id) return '';
+  const favorite=bands.find(b=>b.id===id), row=result.rows.find(r=>r.id===id), winner=bands.find(b=>b.id===result.rows[0].id);
+  if (id===winner.id) return `<p class="notice">내 최애도 종합 추천 1위예요! 선택한 밴드는 ${favorite.name}입니다. 성향 일치도는 ${score(row.score)}점이에요.</p>`;
+  return `<p class="notice">최애 밴드 ${favorite.name}의 결과는 ${row.rank}위 · ${score(row.score)}점이에요. 종합 추천 1위와의 차이는 ${score(result.rows[0].score-row.score)}점이에요.</p><details><summary>추천 밴드와 최애의 15개 지표 비교</summary>${graph(model,[{label:winner.name,profile:winner.profile},{label:favorite.name,profile:favorite.profile}])}</details>`;
+}
+export function resultView(result,model,bands,favorite) {
+  const top=result.rows[0], winner=bands.find(b=>b.id===top.id), names=ids=>ids.map(id=>bands.find(b=>b.id===id).name).join(' · ');
+  const tied=result.rows.filter(x=>x.rank===1), near=result.nearTop.filter(id=>!tied.some(x=>x.id===id));
+  return `<div class="result" style="--theme:${winner.theme.color}">${tag('ENCORE','YOUR BAND MATCH')}
+  <section class="winner panel">${stageScene(winner)}<div><small class="eyebrow">종합 추천 ${tied.length>1?'공동 ':''}1위</small><h1>${names(tied.map(r=>r.id))}</h1><h3>${winner.theme.title}</h3><p>${winner.description}</p><a class="official" href="${officialUrl(winner)}" target="_blank" rel="noopener noreferrer">공식 아티스트 페이지 ↗</a><div class="keywords">${winner.keywords.map(k=>`<span>#${k}</span>`).join('')}</div></div><div class="bigscore"><small>성향 일치도</small><b>${score(top.score)}</b><span>/ 100점</span></div></section>
+  ${tied.length>1?'<p class="notice">공동 1위 중 '+winner.name+'을 기준으로 아래 상세 설명과 그래프를 표시해요.</p>':''}
+  ${result.neutral?'<p class="notice">응답한 성향값이 모두 중립이에요. 아래 순위는 참고용으로 봐 주세요.</p>':''}
+  ${near.length?'<p class="notice">최고점과 2점 이내인 '+names(near)+'도 비슷한 수준으로 잘 어울려요.</p>':''}
+  <div class="resultgrid"><section class="panel"><h2>이 밴드를 추천한 이유</h2>${reasons(model,result.profile,winner)}<h4>나의 가치관</h4><p>${valueAnalysis(model,result.profile)}</p></section>
+  <section class="panel"><h2>영역별 1위</h2>${Object.entries(groups).map(([g,name])=>`<div class="area"><small>${name} · ${Number((result.effectiveWeights[g]*100).toFixed(1))}%</small><b>${result.areaWinners[g].length>1?'공동 1위 · ':''}${names(result.areaWinners[g])||'판단 보류'}</b><span>${result.areaWinners[g].length?score(result.rows.find(x=>x.id===result.areaWinners[g][0]).parts[g])+'점':'음악 응답 6개 모두 판단 불가'}</span></div>`).join('')}</section></div>
+  <section class="panel"><h2>종합 추천 TOP 3</h2>${rankList(result.rows.filter(r=>r.rank<=3),result.rows,bands)}<details id="allranks"><summary>12개 밴드 전체 순위</summary>${rankList(result.rows,result.rows,bands)}</details></section>
+  <section class="panel"><h2>나와 추천 밴드의 성향 비교</h2><p>점은 1~5 척도에서의 위치예요. ‘판단 불가’인 항목은 내 점을 생략해요.</p>${graph(model,[{label:'나',profile:result.profile},{label:winner.name,profile:winner.profile}])}</section>
+  <section class="panel after">${tag('AFTER LIVE','MY FAVORITE')}<h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
+  <section class="actions"><button class="primary" data-action="copy">결과 요약 복사</button><button class="secondary" data-action="card">결과 카드 저장</button><button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button></section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
+}
+export async function downloadCard(band,result) {
+  const canvas=document.createElement('canvas'); canvas.width=1000;canvas.height=640;
+  const c=canvas.getContext('2d'); const img=new Image();img.src='assets/live-stage.webp';await img.decode();
+  c.drawImage(img,0,0,1000,640);c.fillStyle='rgba(9,15,48,.82)';c.fillRect(0,0,1000,640);
+  c.fillStyle='#9aedea';c.font='bold 28px sans-serif';c.fillText('FIND YOUR BAND.   /   ENCORE',60,75);
+  c.fillStyle='#f1f2ea';c.font='bold 46px sans-serif';c.fillText(band.name,60,205,880);
+  c.font='27px sans-serif';c.fillText(band.theme.title,60,267,870);
+  c.fillStyle=band.theme.color;c.font='bold 72px sans-serif';c.fillText(score(result.rows[0].score)+'점',60,390);
+  c.fillStyle='#ecede2';c.font='24px sans-serif';c.fillText('성향 일치도  ·  '+(result.rows.filter(r=>r.rank===1).length>1?'공동 1위':'종합 1위'),60,508);
+  c.fillText('BanG Dream!  /  비공식 팬메이드 테스트',60,579);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png')); if(!blob) throw Error();
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='Find-Your-Band-'+band.id+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}

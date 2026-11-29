@@ -1,0 +1,140 @@
+{
+  "version": "prototype-v1.0",
+  "bandProfileVersion": "0.3",
+  "questionVersion": "1.0-draft",
+  "scale": {
+    "min": 1,
+    "max": 5,
+    "neutral": 3
+  },
+  "weights": {
+    "V": 0.5,
+    "T": 0.3,
+    "M": 0.2
+  },
+  "cosineMax": 0.4,
+  "nearTieThreshold": 2,
+  "tieEpsilon": 1e-09,
+  "axes": [
+    {
+      "id": "V1",
+      "group": "V",
+      "label": "관계 지향성",
+      "type": "bipolar",
+      "low": "기존 관계 유지",
+      "high": "새로운 관계 형성"
+    },
+    {
+      "id": "V2",
+      "group": "V",
+      "label": "성취 지향성",
+      "type": "bipolar",
+      "low": "과정과 경험",
+      "high": "목표와 완성도"
+    },
+    {
+      "id": "V3",
+      "group": "V",
+      "label": "자기표현 방식",
+      "type": "bipolar",
+      "low": "직접적이고 진솔한 표현",
+      "high": "상징적이고 예술적인 표현"
+    },
+    {
+      "id": "V4",
+      "group": "V",
+      "label": "삶의 가치",
+      "type": "bipolar",
+      "low": "자신의 가능성 탐구",
+      "high": "타인의 행복 추구"
+    },
+    {
+      "id": "V5",
+      "group": "V",
+      "label": "문제 대응 방식",
+      "type": "bipolar",
+      "low": "숙고와 성찰",
+      "high": "행동과 돌파"
+    },
+    {
+      "id": "V6",
+      "group": "V",
+      "label": "창의적 성향",
+      "type": "bipolar",
+      "low": "기존 방식의 발전",
+      "high": "새로운 방식의 실험"
+    },
+    {
+      "id": "T1",
+      "group": "T",
+      "label": "활동 분위기",
+      "type": "bipolar",
+      "low": "자유롭고 유연한 활동",
+      "high": "체계적이고 엄격한 활동"
+    },
+    {
+      "id": "T2",
+      "group": "T",
+      "label": "팀 내 관계",
+      "type": "bipolar",
+      "low": "정서적 교류 중심",
+      "high": "역할과 전문성 중심"
+    },
+    {
+      "id": "T3",
+      "group": "T",
+      "label": "의사결정 방식",
+      "type": "bipolar",
+      "low": "수평적 합의",
+      "high": "리더 중심"
+    },
+    {
+      "id": "M1",
+      "group": "M",
+      "label": "밝고 경쾌한 분위기",
+      "type": "independent",
+      "low": "선호하지 않음",
+      "high": "매우 선호함"
+    },
+    {
+      "id": "M2",
+      "group": "M",
+      "label": "강렬한 록·메탈 사운드",
+      "type": "independent",
+      "low": "선호하지 않음",
+      "high": "매우 선호함"
+    },
+    {
+      "id": "M3",
+      "group": "M",
+      "label": "서정적인 선율과 섬세한 악기 구성",
+      "type": "independent",
+      "low": "선호하지 않음",
+      "high": "매우 선호함"
+    },
+    {
+      "id": "M4",
+      "group": "M",
+      "label": "어둡고 극적인 표현",
+      "type": "independent",
+      "low": "선호하지 않음",
+      "high": "매우 선호함"
+    },
+    {
+      "id": "M5",
+      "group": "M",
+      "label": "전자음과 디지털 사운드",
+      "type": "independent",
+      "low": "선호하지 않음",
+      "high": "매우 선호함"
+    },
+    {
+      "id": "M6",
+      "group": "M",
+      "label": "복잡한 리듬과 그루브",
+      "type": "independent",
+      "low": "선호하지 않음",
+      "high": "매우 선호함"
+    }
+  ]
+}

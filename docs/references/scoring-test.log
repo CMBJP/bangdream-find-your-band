@@ -1,0 +1,67 @@
+Node v22.16.0
+Command: node --test tests/scoring.test.mjs
+
+TAP version 13
+# Subtest: 12 bands, 15 axes, 24 questions and correct mapping
+ok 1 - 12 bands, 15 axes, 24 questions and correct mapping
+  ---
+  duration_ms: 1.662921
+  type: 'test'
+  ...
+# Subtest: reverse scoring, half points and response difference
+ok 2 - reverse scoring, half points and response difference
+  ---
+  duration_ms: 0.898069
+  type: 'test'
+  ...
+# Subtest: every band is reachable from actual question responses and scores 100
+ok 3 - every band is reachable from actual question responses and scores 100
+  ---
+  duration_ms: 5.967666
+  type: 'test'
+  ...
+# Subtest: complete neutrality is flagged; zero centered vector uses E
+ok 4 - complete neutrality is flagged; zero centered vector uses E
+  ---
+  duration_ms: 0.487193
+  type: 'test'
+  ...
+# Subtest: missing music subset is ignored; known neutral is included
+ok 5 - missing music subset is ignored; known neutral is included
+  ---
+  duration_ms: 0.424648
+  type: 'test'
+  ...
+# Subtest: all music unknown: weights 62.5:37.5:0, no music winner
+ok 6 - all music unknown: weights 62.5:37.5:0, no music winner
+  ---
+  duration_ms: 11.189019
+  type: 'test'
+  ...
+# Subtest: missing, invalid and unknown required answers rejected
+ok 7 - missing, invalid and unknown required answers rejected
+  ---
+  duration_ms: 0.906346
+  type: 'test'
+  ...
+# Subtest: identical profiles give shared rank and all corresponding area winners
+ok 8 - identical profiles give shared rank and all corresponding area winners
+  ---
+  duration_ms: 0.295035
+  type: 'test'
+  ...
+# Subtest: deterministic results and expected formula for aligned strength
+ok 9 - deterministic results and expected formula for aligned strength
+  ---
+  duration_ms: 2.401781
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125.636782
