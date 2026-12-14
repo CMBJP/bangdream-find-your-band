@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f25">
+  <title>밴드별 결과 연출 미리보기</title>
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="reveal.css">
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <main id="screen" aria-label="결과 공개 연출"></main>
+  <header>
+    <svg width="54" height="40" viewBox="0 0 54 40" fill="none" aria-hidden="true">
+      <defs><linearGradient id="t"><stop stop-color="#87fbff"/><stop offset=".54" stop-color="#97abff"/><stop offset="1" stop-color="#ff9cf7"/></linearGradient></defs>
+      <path stroke="url(#t)" stroke-width="3.6" stroke-linecap="round" d="M20 26C9 38-3 23 7 15C22 3 29 40 44 26C54 16 40 5 30 17L24 23"/>
+      <path fill="#fff" d="M25 2Q26 9 32 10Q26 11 25 18Q24 11 18 10Q24 9 25 2"/>
+    </svg>
+    <div class="band-picker">
+      <label for="band">REVEAL PREVIEW</label>
+      <div class="selection">
+        <select id="band" aria-label="밴드 선택"></select>
+        <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+      </div>
+    </div>
+  </header>
+  <button class="cinema-skip" id="skip">건너뛰기</button>
+  <div class="transport" role="group" aria-label="미리보기 조작">
+    <button id="play" title="재생 (Space)" aria-label="재생">
+      <svg viewBox="0 0 24 24" class="play"><path fill="currentColor" stroke="none" d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg>
+      <svg viewBox="0 0 24 24" class="pause"><path stroke-width="5" stroke-linecap="butt" d="M8 4V20M16 4V20"/></svg>
+    </button>
+    <button id="restart" title="처음부터 다시 재생 (R)" aria-label="처음부터 다시 재생"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.3 10a8.5 8.5 0 1 1 1.5 8"/></svg></button>
+    <div class="scrub"><input id="seek" type="range" value="0" min="0" max="4500" step="10" aria-label="재생 위치"></div>
+    <span class="readout"><output id="time"></output><i>/</i><span id="length"></span></span>
+    <button id="speed" aria-label="재생 속도" title="재생 속도">1×</button>
+    <button id="loop" aria-label="반복 재생" aria-pressed="false" title="반복 재생"><svg viewBox="0 0 24 24"><path d="m15 2 4 4-4 4M19 6H7q-4 0-4 4v2m6 10-4-4 4-4M5 18h12q4 0 4-4v-2"/></svg></button>
+    <button id="portrait" title="모바일 화면" aria-label="모바일 화면" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></svg></button>
+    <button id="full" title="전체 화면" aria-label="전체 화면" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button>
+  </div>
+  <script type="module" src="src/preview.mjs"></script>
+</body>
+</html>

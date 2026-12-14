@@ -1,0 +1,60 @@
+html:has(.cinema-modal[open]) {overflow:hidden}
+dialog.cinema-modal {
+  position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;
+  width:100%;height:100%;max-width:none;max-height:none;
+  background:transparent;color:white;overflow:hidden;box-shadow:none
+}
+dialog.cinema-modal::backdrop {background:transparent;backdrop-filter:none}
+.cinema {
+  position:absolute;inset:0;overflow:hidden;isolation:isolate;
+  container-type:size;pointer-events:none;color:white;
+  background:
+    radial-gradient(ellipse 63% 95% at 2% 109%,var(--sky2),transparent 86%),
+    radial-gradient(ellipse 75% 90% at 96% -10%,var(--sky1),transparent),
+    radial-gradient(ellipse 62% 78% at 48% 49%,var(--sky1),transparent),
+    var(--sky0)
+}
+.cinema::before,.cinema::after,.cinema canvas,.cinema .veil {
+  content:"";position:absolute;inset:0;width:100%;height:100%
+}
+.cinema::before {
+  background:linear-gradient(121deg,transparent 22%,#7b84ff09 35%,transparent 40%,#a8bcff0c 48%,transparent 52%,#8172ff0c 61%,transparent 68%);
+}
+.cinema::after {
+  background:radial-gradient(ellipse 78% 82% at 50% 50%,transparent 48%,#03031899);
+}
+.cinema .veil {background:white;z-index:2}
+.cinema .line,.cinema .mark,.cinema .name-fallback {
+  position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;
+  text-align:center;z-index:1;will-change:transform,opacity,filter
+}
+.cinema .line,.cinema .name-fallback {
+  font:700 clamp(18px,min(var(--line-size),7.25cqh),76px)/1.6 "Noto Serif CJK KR","Nanum Myeongjo","Batang","AppleMyungjo",serif;
+  letter-spacing:.065em;word-break:keep-all;text-wrap:balance;max-width:92%;
+  color:white;
+  text-shadow:0 1px 4px var(--shadow),0 0 .18em var(--shadow),0 0 6px #ffffffcc,0 0 16px var(--halo),0 0 30px var(--bloom),0 0 54px var(--bloom);
+}
+.cinema .mark {
+  display:block;width:min(48cqw,97cqh,730px);height:auto;max-height:55%;object-fit:contain;
+}
+.cinema .mark[hidden] {display:none}
+.cinema .logo-light {
+  position:absolute;inset:0;margin:auto;width:min(74cqw,140cqh);height:min(76cqh,58cqw);
+  background:radial-gradient(ellipse,#ffffffed 0%,color-mix(in srgb,var(--halo) 72%,transparent) 19%,color-mix(in srgb,var(--bloom) 34%,transparent) 43%,transparent 70%)
+}
+.cinema-skip {
+  display:flex;align-items:center;gap:9px;
+  position:absolute;top:max(env(safe-area-inset-top),22px);right:max(env(safe-area-inset-right),26px);
+  background:#151b3980;color:#f2f4ff;border:1px solid #cedaff4d;border-radius:100px;
+  padding:0 17px;min-height:42px;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer;
+}
+.cinema-skip:hover {background:#414f84aa}
+.cinema-skip:after {content:'';width:15px;height:12px;background:currentColor;clip-path:polygon(0 0,43% 50%,43% 0,87% 48%,87% 0,100% 0,100% 100%,87% 100%,87% 52%,43% 100%,43% 50%,0 100%)}
+@container (aspect-ratio < 1/1) {
+  .cinema .line,.cinema .name-fallback {font-size:clamp(16px,6.9cqw,54px);max-width:88%;line-height:1.64}
+  .cinema .mark {width:81cqw}
+  .cinema .logo-light {width:130cqw;height:85cqw;left:-15cqw;right:-15cqw}
+}
+@media(max-width:600px) {
+  .cinema-skip {right:14px;top:max(14px,env(safe-area-inset-top));padding:0 13px;font-size:13px}
+}
