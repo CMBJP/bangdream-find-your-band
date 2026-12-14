@@ -1,5 +1,6 @@
 import {stageScene,officialUrl} from './stage.mjs';
 import {groups,score,pad} from './shared.mjs';
+import {reveals} from './reveal-config.mjs';
 import {tag} from './opening.mjs';
 const value = (profile,axis) => profile[axis.group][Number(axis.id.slice(1))-1];
 function tendency(axis,x) {
@@ -45,16 +46,40 @@ export function favoriteBlock(bands,result,model,id) {
   if (id===winner.id) return `<p class="notice">내 최애도 종합 추천 1위예요! 선택한 밴드는 ${favorite.name}입니다. 성향 일치도는 ${score(row.score)}점이에요.</p>`;
   return `<p class="notice">최애 밴드 ${favorite.name}의 결과는 ${row.rank}위 · ${score(row.score)}점이에요. 종합 추천 1위와의 차이는 ${score(result.rows[0].score-row.score)}점이에요.</p><details><summary>추천 밴드와 최애의 15개 지표 비교</summary>${graph(model,[{label:winner.name,profile:winner.profile},{label:favorite.name,profile:favorite.profile}])}</details>`;
 }
-export function resultView(result,model,bands,favorite) {
+const perspectives={
+  V:['같은 곳을 바라보는 밴드','나의 생각과 삶의 방향에 가장 깊이 공명하는 밴드'],
+  T:['함께 무대에 서고 싶은 밴드','당신이 멤버로 합류했을 때 가장 좋은 시너지를 낼 밴드'],
+  M:['마음을 울리는 밴드','당신이 좋아하는 음악과 감성을 가장 잘 담아내는 밴드']
+};
+
+function areaView(result,names,ourNotes) {
+  return Object.entries(groups).map(([g,name])=>{
+    const ids=result.areaWinners[g];
+    const weight=name+' · '+Number((result.effectiveWeights[g]*100).toFixed(1))+'%';
+    const [heading,description]=perspectives[g];
+    return `<div class="area">
+      <small>${ourNotes?heading:weight}</small>
+      <b>${ids.length>1?'공동 1위 · ':''}${names(ids)||'판단 보류'}</b>
+      <span>${ids.length?score(result.rows.find(x=>x.id===ids[0]).parts[g])+'점':'음악 응답 6개 모두 판단 불가'}</span>
+      ${ourNotes?`<small>${description} <span class="weight">(${weight})</span></small>`:''}
+    </div>`;
+  }).join('');
+}
+
+export function resultView(result,model,bands,favorite,ourNotes=false) {
   const top=result.rows[0], winner=bands.find(b=>b.id===top.id), names=ids=>ids.map(id=>bands.find(b=>b.id===id).name).join(' · ');
   const tied=result.rows.filter(x=>x.rank===1), near=result.nearTop.filter(id=>!tied.some(x=>x.id===id));
-  return `<div class="result" style="--theme:${winner.theme.color}">${tag('ENCORE','YOUR BAND MATCH')}
-  <section class="winner panel">${stageScene(winner)}<div><small class="eyebrow">종합 추천 ${tied.length>1?'공동 ':''}1위</small><h1>${names(tied.map(r=>r.id))}</h1><h3>${winner.theme.title}</h3><p>${winner.description}</p><a class="official" href="${officialUrl(winner)}" target="_blank" rel="noopener noreferrer">공식 아티스트 페이지 ↗</a><div class="keywords">${winner.keywords.map(k=>`<span>#${k}</span>`).join('')}</div></div><div class="bigscore"><small>성향 일치도</small><b>${score(top.score)}</b><span>/ 100점</span></div></section>
+  const bandNames=names(tied.map(r=>r.id));
+  const title=`<small class="eyebrow">종합 추천 ${tied.length>1?'공동 ':''}1위</small><h1>${bandNames}</h1>`;
+  const artwork=ourNotes?`<p class="stage"><i></i>YOUR BAND MATCH</p>
+    <img class="winner-logo" src="${reveals[winner.id].logo}" alt="${winner.name}" width="400" height="196">`:stageScene(winner);
+  return `<div class="result" style="--theme:${winner.theme.color}">${ourNotes?'':tag('ENCORE','YOUR BAND MATCH')}
+  <section class="winner panel">${artwork}<div class="winner-info">${ourNotes&&tied.length===1?`<h1 class="visually-hidden">종합 추천 1위 ${bandNames}</h1>`:title}<h3>${winner.theme.title}</h3><p>${winner.description}</p><a class="official" href="${officialUrl(winner)}" target="_blank" rel="noopener noreferrer">공식 아티스트 페이지 ↗</a><div class="keywords">${winner.keywords.map(k=>`<span>#${k}</span>`).join('')}</div></div><div class="bigscore"><small>성향 일치도</small><b>${score(top.score)}</b><span>/ 100점</span></div></section>
   ${tied.length>1?'<p class="notice">공동 1위 중 '+winner.name+'을 기준으로 아래 상세 설명과 그래프를 표시해요.</p>':''}
   ${result.neutral?'<p class="notice">응답한 성향값이 모두 중립이에요. 아래 순위는 참고용으로 봐 주세요.</p>':''}
   ${near.length?'<p class="notice">최고점과 2점 이내인 '+names(near)+'도 비슷한 수준으로 잘 어울려요.</p>':''}
   <div class="resultgrid"><section class="panel"><h2>이 밴드를 추천한 이유</h2>${reasons(model,result.profile,winner)}<h4>나의 가치관</h4><p>${valueAnalysis(model,result.profile)}</p></section>
-  <section class="panel"><h2>영역별 1위</h2>${Object.entries(groups).map(([g,name])=>`<div class="area"><small>${name} · ${Number((result.effectiveWeights[g]*100).toFixed(1))}%</small><b>${result.areaWinners[g].length>1?'공동 1위 · ':''}${names(result.areaWinners[g])||'판단 보류'}</b><span>${result.areaWinners[g].length?score(result.rows.find(x=>x.id===result.areaWinners[g][0]).parts[g])+'점':'음악 응답 6개 모두 판단 불가'}</span></div>`).join('')}</section></div>
+  <section class="panel"><h2>${ourNotes?'세 가지 관점에서 바라본 나':'영역별 1위'}</h2>${areaView(result,names,ourNotes)}</section></div>
   <section class="panel"><h2>종합 추천 TOP 3</h2>${rankList(result.rows.filter(r=>r.rank<=3),result.rows,bands)}<details id="allranks"><summary>12개 밴드 전체 순위</summary>${rankList(result.rows,result.rows,bands)}</details></section>
   <section class="panel"><h2>나와 추천 밴드의 성향 비교</h2><p>점은 1~5 척도에서의 위치예요. ‘판단 불가’인 항목은 내 점을 생략해요.</p>${graph(model,[{label:'나',profile:result.profile},{label:winner.name,profile:winner.profile}])}</section>
   <section class="panel after">${tag('AFTER LIVE','MY FAVORITE')}<h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>

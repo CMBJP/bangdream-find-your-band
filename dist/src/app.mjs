@@ -8,6 +8,31 @@ import {officialUrl,stageScene,sceneFor} from './stage.mjs';
 const main=document.querySelector('#app'), modal=document.querySelector('#modal');
 const bipolar=['A에 매우 가까움','A에 조금 가까움','어느 한쪽에 치우치지 않음','B에 조금 가까움','B에 매우 가까움'];
 const music=['선호하지 않음','별로 선호하지 않음','보통','조금 선호함','매우 선호함'];
+const themeButtons=document.querySelectorAll('[data-theme-choice]');
+const themeKey='find-your-band:theme:'+new URL('../',import.meta.url).pathname;
+const isOurNotes=()=>document.documentElement.dataset.theme==='our-notes';
+function setTheme(theme) {
+  if(![...themeButtons].some(b=>b.dataset.themeChoice===theme))return;
+  document.documentElement.dataset.theme=theme;
+  document.querySelector('meta[name="theme-color"]').content=isOurNotes()?'#141a38':'#101113';
+  for(const button of themeButtons)button.setAttribute('aria-pressed',button.dataset.themeChoice===theme);
+}
+try {setTheme(localStorage.getItem(themeKey));} catch { /* Storage is optional. */ }
+
+function answerScale(isMusic,answer) {
+  // Strongest preference is on the left. Persist the original 1–5 values.
+  const values=isMusic?[5,4,3,2,1]:[1,2,3,4,5];
+  const labels=isMusic?music:bipolar;
+  const poles=isMusic?['선호','보통','선호하지 않음']:['A에 가까움','중립','B에 가까움'];
+  const radio=(v,label)=>`<input type="radio" name="answer" value="${v}" aria-label="${label}" ${answer===v?'checked':''}>`;
+  return `<fieldset class="scale${isMusic?' music':''}">
+    <legend>${isMusic?'나의 선호도':'나와 가까운 정도'}</legend>
+    <div class="scale-row">${values.map(v=>`<label class="circle-choice" title="${labels[v-1]}">${radio(v,labels[v-1])}<span aria-hidden="true"></span></label>`).join('')}</div>
+    <div class="poles">${poles.map(label=>`<span>${label}</span>`).join('')}</div>
+    ${isMusic?`<label class="unknown">${radio(null,'잘 모르겠음')}<span>잘 모르겠음</span></label>`:`<output class="picked">${bipolar[answer-1]||'가까운 원을 선택해 주세요'}</output>`}
+  </fieldset>`;
+}
+
 async function init() {
   const {model,questions,bands}=await loadData();
   let session=loadSession(model,questions,bands), page=session?.page||'home', result, storageFailed=false, toastTimer;
@@ -30,23 +55,32 @@ async function init() {
     document.querySelector('#modalbody').innerHTML=html;
     if(!modal.open)modal.showModal();
   }
+  for(const button of themeButtons)button.addEventListener('click',()=>{
+    if(button.getAttribute('aria-pressed')==='true')return;
+    setTheme(button.dataset.themeChoice);
+    try {localStorage.setItem(themeKey,button.dataset.themeChoice);} catch {notify('테마 선택을 저장할 수 없어요.');}
+    const expanded=[...main.querySelectorAll('details')].map(d=>d.open);
+    render();
+    main.querySelectorAll('details').forEach((d,i)=>d.open=expanded[i]);
+  });
   function quiz() {
     const q=questions[session.index], i=session.index, m=q.type==='music', count=Object.keys(session.answers).length;
     const act=i<12?['01','VALUE','가치관']:i<18?['02','TEAM','소속 적합성']:['03','MUSIC','음악 취향'];
+    const prompt=isOurNotes()?q.prompt.replace('. ','. <br>'):q.prompt;
     const options=(m?music:bipolar).map((t,j)=>[j+1,t]);if(m) options.push([null,'잘 모르겠다']);
     return `<section class="quiz">${tag('ACT '+act[0],act[1])}<div class="quizhead"><h1>${act[2]}</h1><span>${count} / 24 응답</span></div><progress max="24" value="${count}" aria-label="전체 응답 진행률"></progress>
-    <div class="qpanel"><small class="eyebrow">QUESTION ${pad(i+1)} / 24</small><h2>${q.prompt}</h2>${m?'<p>이런 음악을 얼마나 선호하나요?</p>':`<div class="ab"><div><b>A</b><span>${q.a}</span></div><div><b>B</b><span>${q.b}</span></div></div>`}
-    ${m ? `<fieldset><legend>${m?'나의 선호도':'나와 가까운 정도'}</legend>${options.map(([v,t],j)=>`<label class="option"><input type="radio" name="answer" value="${v}" ${session.answers[q.id]===v?'checked':''}><span class="radio"></span><span>${t}</span><small>${v===null?'?':pad(j+1)}</small></label>`).join('')}</fieldset>` : `<fieldset class="scale"><legend>나와 가까운 정도</legend><div class="scale-row">${bipolar.map((label,j)=>`<label class="circle-choice" title="${label}"><input type="radio" name="answer" value="${j+1}" aria-label="${label}" ${session.answers[q.id]===j+1?'checked':''}><span aria-hidden="true"></span></label>`).join('')}</div><div class="poles"><span>A에 가까움</span><span>중립</span><span>B에 가까움</span></div><output class="picked">${bipolar[session.answers[q.id]-1]||'가까운 원을 선택해 주세요'}</output></fieldset>`}
+    <div class="qpanel"><small class="eyebrow">QUESTION ${pad(i+1)} / 24</small><h2>${prompt}</h2>${m?'<p>이런 음악을 얼마나 선호하나요?</p>':`<div class="ab"><div><b>A</b><span>${q.a}</span></div><div><b>B</b><span>${q.b}</span></div></div>`}
+    ${m&&!isOurNotes() ? `<fieldset><legend>${m?'나의 선호도':'나와 가까운 정도'}</legend>${options.map(([v,t],j)=>`<label class="option"><input type="radio" name="answer" value="${v}" ${session.answers[q.id]===v?'checked':''}><span class="radio"></span><span>${t}</span><small>${v===null?'?':pad(j+1)}</small></label>`).join('')}</fieldset>` : answerScale(m,session.answers[q.id])}
     <div class="qnav"><button class="secondary" data-action="prev">${icon('back',17)} ${i?'이전':'오프닝'}</button><button class="primary" data-action="next" ${Object.hasOwn(session.answers,q.id)?'':'disabled'}>${i===23?'결과 보기':'다음 문항'} ${icon('arrow',17)}</button></div>
     ${count===24&&i<23?'<button class="textbutton" data-action="finish">수정한 답변으로 결과 보기</button>':''}</div></section>`;
   }
   function render() {
     document.querySelector('header a[href="#opening"][data-action="home"]:not(.brand)')?.classList.toggle('on',page==='home');
-    if(page==='home')main.innerHTML=opening(bands,session);
+    if(page==='home')main.innerHTML=opening(bands,session,isOurNotes());
     if(page==='quiz')main.innerHTML=quiz();
     if(page==='result') {
       result=recommend(session.answers,questions,bands,model);
-      main.innerHTML=resultView(result,model,bands,session.favorite);
+      main.innerHTML=resultView(result,model,bands,session.favorite,isOurNotes());
     }
   }
   function start(){session=fresh();result=null;go('quiz');}

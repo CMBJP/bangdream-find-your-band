@@ -1,12 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
+import {opening} from '../src/opening.mjs';
+import {reveals} from '../src/reveal-config.mjs';
 import {recommend} from '../src/scoring.mjs';
 import {resultView} from '../src/result.mjs';
 import {revision,loadSession} from '../src/shared.mjs';
 const read=name=>JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url)));
 const model=read('model'), bands=read('bands'), questions=read('questions');
 const answers=Object.fromEntries(questions.map(q=>[q.id,3]));
+test('Our Notes lineup uses twelve distinct local icons and leaves the default numbering intact',()=>{
+  const html=opening(bands,null,true);
+  const paths=[...html.matchAll(/<img src="(assets\/icons\/[^"]+)"/g)].map(m=>m[1]);
+  assert.equal(paths.length,bands.length);
+  assert.equal(new Set(paths).size,12);
+  for(const path of paths)assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);
+  assert.equal(opening(bands,null,false).match(/class="band-index"/g).length,12);
+});
+test('Our Notes displays the winning reveal logo and preserves tied names and effective weights',()=>{
+  const responses={...answers};
+  for(const q of questions.filter(q=>q.type==='music'))responses[q.id]=null;
+  const result=recommend(responses,questions,bands,model);
+  const [winner,second]=result.rows;
+  second.rank=1;
+  const html=resultView(result,model,bands,'',true);
+  assert.ok(html.includes(reveals[winner.id].logo));
+  assert.ok(html.includes(winner.name+' · '+second.name));
+  assert.match(html,/62\.5%/);
+  assert.match(html,/37\.5%/);
+  assert.match(html,/판단 보류/);
+  assert.doesNotMatch(resultView(result,model,bands,'',false),/winner-logo/);
+});
 test('unknown music renders human-readable effective weights and omits unknown points',()=>{
   const responses={...answers};
   for(const q of questions.filter(q=>q.type==='music'))responses[q.id]=null;
