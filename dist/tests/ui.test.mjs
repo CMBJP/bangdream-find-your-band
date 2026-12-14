@@ -17,6 +17,26 @@ test('Our Notes lineup uses twelve distinct local icons and leaves the default n
   for(const path of paths)assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);
   assert.equal(opening(bands,null,false).match(/class="band-index"/g).length,12);
 });
+test('Our Notes pairs each winner with its group artwork, logo, color and description',()=>{
+  const pictures=new Set();
+  for(const band of bands) {
+    const responses=Object.fromEntries(questions.map(q=>{
+      const x=band.profile[q.axis[0]][Number(q.axis.slice(1))-1];
+      return [q.id,q.reverse?6-x:x];
+    }));
+    const result=recommend(responses,questions,bands,model);
+    const html=resultView(result,model,bands,'',true);
+    const path=html.match(/class="winner-members" src="([^"]+)"/)[1];
+    assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);
+    pictures.add(path);
+    assert.ok(html.includes(`class="winner-logo" src="${reveals[band.id].logo}"`));
+    assert.ok(html.includes(`--theme:${band.theme.color}`));
+    assert.ok(html.includes(band.theme.title));
+    assert.ok(html.includes(band.description));
+    assert.doesNotMatch(resultView(result,model,bands,'',false),/winner-banner|band_member_images/);
+  }
+  assert.equal(pictures.size,12);
+});
 test('Our Notes displays the winning reveal logo and preserves tied names and effective weights',()=>{
   const responses={...answers};
   for(const q of questions.filter(q=>q.type==='music'))responses[q.id]=null;

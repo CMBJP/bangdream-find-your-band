@@ -1,4 +1,4 @@
-import {stageScene,officialUrl} from './stage.mjs';
+import {stageScene,officialUrl,artistSlug} from './stage.mjs';
 import {groups,score,pad} from './shared.mjs';
 import {reveals} from './reveal-config.mjs';
 import {tag} from './opening.mjs';
@@ -60,21 +60,51 @@ function areaView(result,names,ourNotes) {
     return `<div class="area">
       <small>${ourNotes?heading:weight}</small>
       <b>${ids.length>1?'공동 1위 · ':''}${names(ids)||'판단 보류'}</b>
-      <span>${ids.length?score(result.rows.find(x=>x.id===ids[0]).parts[g])+'점':'음악 응답 6개 모두 판단 불가'}</span>
-      ${ourNotes?`<small>${description} <span class="weight">(${weight})</span></small>`:''}
+      ${ourNotes?`<small>${description}</small>`:''}
     </div>`;
   }).join('');
+}
+
+// The transparent member illustrations share the official artist slugs.
+// Only store exceptions to the shared framing and palette here.
+const bannerSettings={
+  'poppin-party':{logoScale:1.15},
+  'hello-happy-world':{logoScale:1.12},
+  'ave-mujica':{scoreLighten:'24%',glow:'#f5edff99'},
+  'mugendai-mewtype':{glow:'#15183288'},
+  millsage:{logoScale:1.1}
+};
+
+function winnerView(winner,tied,bandNames,points,ourNotes) {
+  const title=ourNotes&&tied.length===1
+    ? `<h1 class="visually-hidden">종합 추천 1위 ${bandNames}</h1>`
+    : `<small class="eyebrow">종합 추천 ${tied.length>1?'공동 ':''}1위</small><h1>${bandNames}</h1>`;
+  const info=`<div class="winner-info">
+    ${title}<h3>${winner.theme.title}</h3><p>${winner.description}</p>
+    <a class="official" href="${officialUrl(winner)}" target="_blank" rel="noopener noreferrer">공식 아티스트 페이지 ↗</a>
+    <div class="keywords">${winner.keywords.map(k=>`<span>#${k}</span>`).join('')}</div>
+  </div>
+  <div class="bigscore"><small>성향 일치도</small><b>${score(points)}</b><span>/ 100점</span></div>`;
+  if(!ourNotes)return tag('ENCORE','YOUR BAND MATCH')+
+    `<section class="winner panel">${stageScene(winner)}${info}</section>`;
+
+  const {position='center bottom',scale=1,logoScale=1,glow='#eef5ff55',scoreLighten='0%'}=bannerSettings[winner.id]??{};
+  const members=`assets/band_member_images/img_list_${artistSlug(winner)}.webp`;
+  return `<section class="winner-feature" style="--score-lighten:${scoreLighten}">
+    <div class="winner-banner" style="--art-position:${position};--art-scale:${scale};--logo-scale:${logoScale};--logo-glow:${glow}">
+      <img class="winner-members" src="${members}" width="1800" height="520" alt="">
+      <img class="winner-logo" src="${reveals[winner.id].logo}" alt="${winner.name}">
+    </div>
+    <div class="winner panel">${info}</div>
+  </section>`;
 }
 
 export function resultView(result,model,bands,favorite,ourNotes=false) {
   const top=result.rows[0], winner=bands.find(b=>b.id===top.id), names=ids=>ids.map(id=>bands.find(b=>b.id===id).name).join(' · ');
   const tied=result.rows.filter(x=>x.rank===1), near=result.nearTop.filter(id=>!tied.some(x=>x.id===id));
   const bandNames=names(tied.map(r=>r.id));
-  const title=`<small class="eyebrow">종합 추천 ${tied.length>1?'공동 ':''}1위</small><h1>${bandNames}</h1>`;
-  const artwork=ourNotes?`<p class="stage"><i></i>YOUR BAND MATCH</p>
-    <img class="winner-logo" src="${reveals[winner.id].logo}" alt="${winner.name}" width="400" height="196">`:stageScene(winner);
-  return `<div class="result" style="--theme:${winner.theme.color}">${ourNotes?'':tag('ENCORE','YOUR BAND MATCH')}
-  <section class="winner panel">${artwork}<div class="winner-info">${ourNotes&&tied.length===1?`<h1 class="visually-hidden">종합 추천 1위 ${bandNames}</h1>`:title}<h3>${winner.theme.title}</h3><p>${winner.description}</p><a class="official" href="${officialUrl(winner)}" target="_blank" rel="noopener noreferrer">공식 아티스트 페이지 ↗</a><div class="keywords">${winner.keywords.map(k=>`<span>#${k}</span>`).join('')}</div></div><div class="bigscore"><small>성향 일치도</small><b>${score(top.score)}</b><span>/ 100점</span></div></section>
+  return `<div class="result" style="--theme:${winner.theme.color}">
+  ${winnerView(winner,tied,bandNames,top.score,ourNotes)}
   ${tied.length>1?'<p class="notice">공동 1위 중 '+winner.name+'을 기준으로 아래 상세 설명과 그래프를 표시해요.</p>':''}
   ${result.neutral?'<p class="notice">응답한 성향값이 모두 중립이에요. 아래 순위는 참고용으로 봐 주세요.</p>':''}
   ${near.length?'<p class="notice">최고점과 2점 이내인 '+names(near)+'도 비슷한 수준으로 잘 어울려요.</p>':''}

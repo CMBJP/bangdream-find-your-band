@@ -307,7 +307,7 @@
       "성찰",
       "불완전함"
     ],
-    "description": "불완전함을 안고도 감정을 표현하고 함께 나아가는 밴드."
+    "description": "불완전함을 안고도 서로 함께 나아가는 밴드."
   },
   {
     "id": "ave-mujica",
@@ -350,7 +350,7 @@
   },
   {
     "id": "mugendai-mewtype",
-    "name": "Mugendai MewType",
+    "name": "무한대 뮤타입",
     "profile": {
       "V": [
         4,
@@ -385,7 +385,7 @@
       "실험",
       "가능성"
     ],
-    "description": "현실과 가상의 경계를 넘나들며 다양한 창작 가능성을 탐색하는 밴드."
+    "description": "현실과 가상의 경계를 넘나들며 다양한 가능성을 탐색하는 밴드."
   },
   {
     "id": "millsage",
@@ -428,7 +428,7 @@
   },
   {
     "id": "ikka-dumb-rock",
-    "name": "一家Dumb Rock!",
+    "name": "일가 Dumb Rock!",
     "profile": {
       "V": [
         4,

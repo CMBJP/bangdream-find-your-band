@@ -29,8 +29,8 @@ dialog.cinema-modal::backdrop {background:transparent;backdrop-filter:none}
   text-align:center;z-index:1;will-change:transform,opacity,filter
 }
 .cinema .line,.cinema .name-fallback {
-  font:700 clamp(18px,min(var(--line-size),7.25cqh),76px)/1.6 "Noto Serif CJK KR","Nanum Myeongjo","Batang","AppleMyungjo",serif;
-  letter-spacing:.065em;word-break:keep-all;text-wrap:balance;max-width:92%;
+  font:700 clamp(18px,min(var(--line-size),7.25cqh),76px)/1.6 "Pretendard",sans-serif;
+  letter-spacing:.02em;word-break:keep-all;text-wrap:balance;max-width:92%;
   color:white;
   text-shadow:0 1px 4px var(--shadow),0 0 .18em var(--shadow),0 0 6px #ffffffcc,0 0 16px var(--halo),0 0 30px var(--bloom),0 0 54px var(--bloom);
 }

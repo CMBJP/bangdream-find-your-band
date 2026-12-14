@@ -559,7 +559,6 @@ legend {
 }
 .area span {
   color:var(--theme);
-  font-family:var(--mono);
 }
 .notice {
   background:#262923;

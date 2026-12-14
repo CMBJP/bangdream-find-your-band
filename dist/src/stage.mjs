@@ -34,7 +34,9 @@ export function stageScene(band){
   const [,kind]=sceneFor(band);
   return `<svg class="scenery scene-${kind}" aria-hidden="true" viewBox="0 0 740 245" preserveAspectRatio="xMidYMid slice" fill="currentColor">${shapes[kind]()}</svg>`;
 }
+export function artistSlug(band) {
+  return ({'poppin-party':'poppinparty','ave-mujica':'avemujica','mugendai-mewtype':'yumemita'})[band.id]||band.id;
+}
 export function officialUrl(band){
-  const slug=({'poppin-party':'poppinparty','ave-mujica':'avemujica','mugendai-mewtype':'yumemita'})[band.id]||band.id;
-  return 'https://bang-dream.com/artist/'+slug+'/';
+  return 'https://bang-dream.com/artist/'+artistSlug(band)+'/';
 }

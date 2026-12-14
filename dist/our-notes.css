@@ -13,7 +13,7 @@
   --card-radius:8px;
   --inset:34px;
   --art:url("assets/our_notes_bg.webp");
-  font-family:Arial,Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-family:Pretendard,Arial,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
 
   body {
     background:radial-gradient(ellipse 114% 114% at 90% 30%,#41355755,transparent 60%),
@@ -197,38 +197,126 @@
   .skip {position:absolute;right:18px;bottom:16px;z-index:2;min-height:42px;font-size:13px}
 
   /* Match, analysis and rankings */
-  .result {padding:65px 0 55px;overflow-wrap:anywhere}
+  .result {
+    --info-start:color-mix(in srgb,var(--theme) 9%,#222c4a);
+    --info-end:color-mix(in srgb,var(--theme) 5%,#23223d);
+    --match-border:color-mix(in srgb,var(--theme) 32%,#414b6c);
+    --match-accent:color-mix(in srgb,var(--theme) 55%,white);
+    --surface:linear-gradient(120deg,var(--info-start),var(--info-end));
+    --edge:1px solid var(--match-border);
+    --line:color-mix(in srgb,var(--match-border) 70%,var(--info-end));
+    padding:15px 0 55px;
+    overflow-wrap:anywhere;
+  }
   .panel h2 {line-height:1.2}
   .panel p,.ranknum,.ranks small,.fine,.axishead small,.endpoints,#modal p {color:var(--muted)}
   .panel p {margin:16px 0}
   .panel p small {display:block;line-height:19px}
   .panel p:has(small) br {display:none}
+  .winner-feature {
+    --banner-bg:color-mix(in srgb,var(--theme) 14%,#222746);
+    --match-score:color-mix(in srgb,var(--theme),white var(--score-lighten));
+    --match-tags:color-mix(in srgb,var(--match-score) 62%,white);
+    --match-link:color-mix(in srgb,var(--match-score) 40%,white);
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:15px;
+    margin-bottom:15px;
+  }
+  .winner-banner {
+    position:relative;
+    isolation:isolate;
+    aspect-ratio:1800/520;
+    overflow:hidden;
+    border:var(--edge);
+    border-radius:var(--radius);
+    background:var(--banner-bg);
+  }
+  .winner-members {
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:var(--art-position);
+    transform:scale(var(--art-scale));
+    transform-origin:var(--art-position);
+  }
+  .winner-banner::after {
+    content:"";
+    position:absolute;
+    inset:auto auto 0 0;
+    width:31%;
+    height:52%;
+    background:radial-gradient(ellipse at 24% 84%,var(--logo-glow),transparent 70%);
+  }
+  .winner-logo {
+    position:absolute;
+    z-index:1;
+    left:1.25%;
+    bottom:4%;
+    width:16.5%;
+    height:28%;
+    object-fit:contain;
+    object-position:left bottom;
+    transform:scale(var(--logo-scale));
+    transform-origin:left bottom;
+    filter:drop-shadow(0 0 1px #ffffffc0) drop-shadow(0 1px 3px #10152db3);
+  }
   .winner {
     display:grid;
-    grid-template-columns:36% minmax(0,1fr) auto;
-    align-items:start;
-    gap:14px 3.5%;
-    padding:0 40px 24px;
-    min-height:272px;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:24px;
+    margin:0;
+    padding:32px 44px;
   }
-  .winner .stage {grid-column:1/-1;color:var(--theme);margin:0 0 0 -24px;min-height:34px}
-  .winner .winner-logo {width:100%;height:196px;object-fit:contain}
+  .winner .keywords {color:var(--match-tags)}
+  .winner .official {color:var(--match-link)}
+  .winner .bigscore b {color:var(--match-score)}
   .winner h1:not(.visually-hidden) {font-size:24px}
-  .winner h3 {margin:0;line-height:1.25}
-  .winner p:not(.stage) {margin:6px 0}
+  .winner h3 {margin:0;line-height:1.3;word-break:keep-all;text-wrap:balance}
+  .winner p {margin:6px 0;text-wrap:pretty}
   .official {display:inline-block;color:#adf1fa;text-decoration:underline;text-underline-offset:4px;margin-bottom:9px}
-  .bigscore {align-self:center;transform:translateY(-16px)}
   .bigscore span,.bigscore small,.area small {color:var(--muted)}
   .area {grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border:0;line-height:1.35}
   .area .weight {font:inherit;color:inherit;white-space:nowrap}
   .area>span {font-size:15px}
-  .notice {background:#303b55}
+  .area > small:first-child {
+    font-size:12px;
+    font-weight:700;
+  }
+  .area > small:last-child {
+    font-size:12px;
+    font-weight:300;
+    opacity: 0.6;
+  }
+  .resultgrid p strong,.area>span,.ranks em,.panel summary,.panel h4,.after .stage {
+    color:var(--match-accent);
+  }
+  .notice {
+    background:color-mix(in srgb,var(--theme) 14%,#232c46);
+    border-left-color:var(--match-accent);
+  }
   .ranks em,.ranknum {white-space:nowrap}
   .ranks li {line-height:20px}
   .panel summary {padding:15px 0 10px;border-bottom:1px solid var(--line)}
   .axishead {line-height:20px}
   .endpoints {line-height:17px}
-  .after select {min-height:44px}
+  .rail {
+    background:linear-gradient(var(--match-border),var(--match-border)) center/100% 2px no-repeat;
+  }
+  /* The recommended band is second in the main chart and first in the favorite comparison. */
+  .panel {--first-marker:var(--lime);--second-marker:var(--match-accent)}
+  .after {--first-marker:var(--match-accent);--second-marker:var(--lime)}
+  .key.k0::before,.dot.d0 {background:var(--first-marker)}
+  .key.k1::before,.dot.d1 {border-color:var(--second-marker);background:var(--info-end)}
+  .after select {
+    min-height:44px;
+    background:color-mix(in srgb,var(--theme) 17%,#283355);
+    border-color:var(--match-border);
+  }
+  .after select option {background:var(--info-end)}
+  .after .stage i {background:linear-gradient(135deg,var(--match-accent),var(--theme))}
   .after .stage {margin-top:0}
   .actions {flex-wrap:wrap}
 
@@ -248,18 +336,16 @@
     .hero::before {background-position:left 20%}
     .bandtile {gap:10px;padding:11px}
     .bandtile strong {font-size:15px}
-    .winner {padding-inline:26px;grid-template-columns:31% minmax(0,1fr) auto}
-    .winner .stage {margin-left:-10px}
+    .winner {padding:var(--inset)}
+    .winner-banner {aspect-ratio:3.3}
+    .winner-logo {width:19%;height:30%}
     .quiz {padding-block:36px}
-    .result {padding-block:24px 36px}
+    .result {padding-block:15px 36px}
   }
   @media(max-width:880px) {
     .bandgrid {grid-template-columns:repeat(2,minmax(0,1fr))}
     .resultgrid {grid-template-columns:minmax(0,1fr)}
-    .winner {grid-template-columns:35% minmax(0,1fr)}
-    .winner-logo {grid-row:2/4;align-self:center}
-    .bigscore {grid-column:2;display:flex;gap:8px;align-items:baseline;transform:none;margin:0}
-    .bigscore b {font-size:36px}
+    .bigscore b {font-size:48px}
     .hero h1 {font-size:70px}
     .hero {min-height:356px}
   }
@@ -278,7 +364,11 @@
     .qnav button {padding-inline:14px}
     .poles {font-size:12px}
     .panel h2 {font-size:21px}
-    .result {padding-top:5px}
+    .result {padding-top:12px}
+    .winner-feature {gap:12px}
+    .winner-banner {aspect-ratio:3.18}
+    .winner-logo {width:22%;height:31%;left:2%}
+    .winner-banner::after {width:40%}
     .result p {font-size:15px}
     .result .stage {font-size:11px}
     .actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -315,10 +405,12 @@
     .sectionhead {margin-bottom:14px}
     .bandtile img {width:38px;height:38px}
     .bandtile svg {display:none}
-    .winner {grid-template-columns:100%;padding:0 var(--inset) var(--inset);gap:12px}
-    .winner .stage {margin:0}
-    .winner .winner-logo {grid-row:auto;height:clamp(110px,36vw,160px)}
-    .bigscore {grid-column:auto;justify-content:flex-end}
+    .winner {grid-template-columns:100%;gap:14px}
+    .winner p {text-wrap:balance}
+    .winner-banner {aspect-ratio:3.08}
+    .winner-logo {width:25%;height:32%}
+    .bigscore {display:flex;align-items:baseline;gap:8px;justify-content:flex-end}
+    .bigscore b {font-size:40px}
     .keywords {gap:5px 9px}
   }
   @media(max-width:500px) {
@@ -345,3 +437,6 @@
 @keyframes arrive {from{transform:scale(1.15);opacity:.05}to{transform:scale(1);opacity:.46}}
 @keyframes fill {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes breathe {to{box-shadow:0 0 50px #98d6dc66}}
+.bigscore span,.bigscore small,.area small {
+  color:var(--muted);
+}
