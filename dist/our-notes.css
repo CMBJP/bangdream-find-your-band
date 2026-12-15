@@ -312,6 +312,20 @@
     font-size:12px;
     font-weight:700;
   }
+  .area:is(.area-winner,.area-tie) > small {
+    color:color-mix(in srgb,var(--area-color) 65%,white);
+    color:oklch(from var(--area-color) max(l,.74) min(c,.16) h);
+  }
+  @media screen and (forced-colors:none) {
+    @supports (background-clip:text) and (color:oklch(from red l c h)) {
+      .area.area-tie > small {
+        width:fit-content;
+        background-image:linear-gradient(90deg,var(--area-stops));
+        background-clip:text;
+        color:transparent;
+      }
+    }
+  }
   .area > small:last-child {
     font-size:12px;
     font-weight:300;

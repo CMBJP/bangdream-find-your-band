@@ -67,6 +67,14 @@ const perspectives={
   M:['마음을 울리는 밴드','당신이 좋아하는 음악과 감성을 가장 잘 담아내는 밴드']
 };
 
+function perspectiveAttributes(winners) {
+  if(!winners.length)return 'class="area"';
+  const colors=winners.map(band=>reveals[band.id].mainColor);
+  const stops=colors.map(color=>`oklch(from ${color} max(l,.74) min(c,.16) h)`);
+  const gradient=colors.length>1?`;--area-stops:${stops.join(',')}`:'';
+  return `class="area ${colors.length>1?'area-tie':'area-winner'}" style="--area-color:${colors[0]}${gradient}"`;
+}
+
 function areaView(result,bandById,ourNotes) {
   return Object.entries(groups).map(([g,name])=>{
     const winners=result.areaWinners[g].map(bandById);
@@ -76,7 +84,7 @@ function areaView(result,bandById,ourNotes) {
       return `<div class="area"><small>${weight}</small><b>${winners.length>1?'공동 1위 · ':''}${names||'판단 보류'}</b></div>`;
     }
     const [heading,description]=perspectives[g];
-    return `<div class="area">
+    return `<div ${perspectiveAttributes(winners)}>
       <small>${heading}</small>
       <div class="area-logos">
         ${winners.length>1?'<span class="visually-hidden">공동 1위</span>':''}
