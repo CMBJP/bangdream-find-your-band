@@ -1,4 +1,5 @@
-import {stageScene,officialUrl,artistSlug} from './stage.mjs';
+import {stageScene} from './stage.mjs';
+import {bandBanner,bandDetails} from './band-profile.mjs';
 import {groups,score,pad} from './shared.mjs';
 import {reveals} from './reveal-config.mjs';
 import {tag,icon} from './opening.mjs';
@@ -100,36 +101,20 @@ function areaView(result,bandById,ourNotes) {
   }).join('');
 }
 
-// The transparent member illustrations share the official artist slugs.
-// Only store exceptions to the shared framing and palette here.
-const bannerSettings={
-  'poppin-party':{logoScale:1.15},
-  'hello-happy-world':{logoScale:1.12},
-  'ave-mujica':{scoreLighten:'24%',glow:'#f5edff99'},
-  'mugendai-mewtype':{glow:'#15183288'},
-  millsage:{logoScale:1.1}
-};
-
 function winnerView(winner,tied,bandNames,points,ourNotes) {
   const title=ourNotes&&tied.length===1
     ? `<h1 class="visually-hidden">종합 추천 1위 ${bandNames}</h1>`
     : `<small class="eyebrow">종합 추천 ${tied.length>1?'공동 ':''}1위</small><h1>${bandNames}</h1>`;
   const info=`<div class="winner-info">
-    ${title}<h3>${winner.theme.title}</h3><p>${winner.description}</p>
-    <a class="official" href="${officialUrl(winner)}" target="_blank" rel="noopener noreferrer">공식 아티스트 페이지 ↗</a>
-    <div class="keywords">${winner.keywords.map(k=>`<span>#${k}</span>`).join('')}</div>
+    ${title}<h3>${winner.theme.title}</h3>${bandDetails(winner)}
   </div>
   <div class="bigscore"><small>성향 일치도</small><b>${score(points)}</b><span>/ 100점</span></div>`;
   if(!ourNotes)return tag('ENCORE','YOUR BAND MATCH')+
     `<section class="winner panel">${stageScene(winner)}${info}</section>`;
 
-  const {position='center bottom',scale=1,logoScale=1,glow='#eef5ff55',scoreLighten='0%'}=bannerSettings[winner.id]??{};
-  const members=`assets/band_member_images/img_list_${artistSlug(winner)}.webp`;
+  const scoreLighten=winner.id==='ave-mujica'?'24%':'0%';
   return `<section class="winner-feature" style="--score-lighten:${scoreLighten}">
-    <div class="winner-banner" style="--art-position:${position};--art-scale:${scale};--logo-scale:${logoScale};--logo-glow:${glow}">
-      <img class="winner-members" src="${members}" width="1800" height="520" alt="">
-      <img class="winner-logo" src="${reveals[winner.id].logo}" alt="${winner.name}">
-    </div>
+    ${bandBanner(winner)}
     <div class="winner panel">${info}</div>
   </section>`;
 }
@@ -154,5 +139,5 @@ export function resultView(result,model,bands,favorite,ourNotes=false,reasonData
     ${comparisonChart(model,result.profile,winner,'recommended')}
   </section>
   <section class="panel after"><h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
-  <section class="actions"><button class="primary" data-action="copy">결과 요약 복사</button><button class="secondary" data-action="card">결과 카드 저장</button><button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button></section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
+  <section class="actions"><button class="primary" data-action="copy">결과 공유</button><button class="primary" data-action="card">결과 카드 저장</button><button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button></section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
 }

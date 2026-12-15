@@ -53,6 +53,10 @@
     padding:var(--inset);
   }
   #modal {background-color:var(--panel)}
+  #lineup-modal {
+    --lineup-base:#23243e;
+    --banner-bg:color-mix(in srgb,var(--theme) 14%,#222746);
+  }
   #toast {background:var(--lime);color:var(--bg)}
   .stage,.eyebrow {color:#b9dfee;letter-spacing:.12em}
   .stage i,.qpanel .eyebrow::before {
@@ -228,45 +232,7 @@
     gap:15px;
     margin-bottom:15px;
   }
-  .winner-banner {
-    position:relative;
-    isolation:isolate;
-    aspect-ratio:1800/520;
-    overflow:hidden;
-    border:var(--edge);
-    border-radius:var(--radius);
-    background:var(--banner-bg);
-  }
-  .winner-members {
-    display:block;
-    width:100%;
-    height:100%;
-    object-fit:contain;
-    object-position:var(--art-position);
-    transform:scale(var(--art-scale));
-    transform-origin:var(--art-position);
-  }
-  .winner-banner::after {
-    content:"";
-    position:absolute;
-    inset:auto auto 0 0;
-    width:31%;
-    height:52%;
-    background:radial-gradient(ellipse at 24% 84%,var(--logo-glow),transparent 70%);
-  }
-  .winner-logo {
-    position:absolute;
-    z-index:1;
-    left:1.25%;
-    bottom:4%;
-    width:16.5%;
-    height:28%;
-    object-fit:contain;
-    object-position:left bottom;
-    transform:scale(var(--logo-scale));
-    transform-origin:left bottom;
-    filter:drop-shadow(0 0 1px #ffffffc0) drop-shadow(0 1px 3px #10152db3);
-  }
+  .winner-feature .winner-banner {border:var(--edge);border-radius:var(--radius)}
   .winner {
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
@@ -413,8 +379,6 @@
     .bandtile {gap:10px;padding:11px}
     .bandtile strong {font-size:15px}
     .winner {padding:var(--inset)}
-    .winner-banner {aspect-ratio:3.3}
-    .winner-logo {width:19%;height:30%}
     .quiz {padding-block:36px}
     .result {padding-block:15px 36px}
   }
@@ -442,9 +406,6 @@
     .panel h2 {font-size:21px}
     .result {padding-top:12px}
     .winner-feature {gap:12px}
-    .winner-banner {aspect-ratio:3.18}
-    .winner-logo {width:22%;height:31%;left:2%}
-    .winner-banner::after {width:40%}
     .result p {font-size:15px}
     .result .stage {font-size:11px}
     .actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -481,8 +442,6 @@
     .bandtile svg {display:none}
     .winner {grid-template-columns:100%;gap:14px}
     .winner p {text-wrap:balance}
-    .winner-banner {aspect-ratio:3.08}
-    .winner-logo {width:25%;height:32%}
     .bigscore {display:flex;align-items:baseline;gap:8px;justify-content:flex-end}
     .bigscore b {font-size:40px}
     .keywords {gap:5px 9px}

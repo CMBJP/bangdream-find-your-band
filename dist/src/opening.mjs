@@ -22,5 +22,5 @@ export function opening(bands,session,ourNotes=false) {
     <div class="scene-caption">✧ <span>OUR NOTES</span></div></section>
     <div class="specbar">${[['disc','12','밴드'],['list','24','문항'],['clock','4–6','분 소요']].map(([ic,num,label])=>`<div>${icon(ic)}<strong>${num}</strong><span>${label}</span></div>`).join('')}</div>
     <section class="lineup" id="lineup"><div class="sectionhead"><div><p class="stage"><i></i>BAND LINEUP${ourNotes?'':'<b>/</b>아티스트'}</p><h2>밴드 라인업</h2></div></div>
-    <div class="bandgrid">${bands.map((b,i)=>`<button class="bandtile" style="--band:${b.theme.color}" data-band="${b.id}">${ourNotes?`<img src="assets/icons/icon_${bandIcons[b.id]}" alt="" width="44" height="44">`:`<span class="band-index">${pad(i+1)}</span>`}<span><strong>${b.name}</strong><small>${b.keywords.slice(0,2).join(' · ')}</small></span>${icon('chevron',15)}</button>`).join('')}</div></section>`;
+    <div class="bandgrid">${bands.map((b,i)=>`<button class="bandtile" aria-haspopup="dialog" aria-controls="lineup-modal" style="--band:${b.theme.color}" data-band="${b.id}">${ourNotes?`<img src="assets/icons/icon_${bandIcons[b.id]}" alt="" width="44" height="44">`:`<span class="band-index">${pad(i+1)}</span>`}<span><strong>${b.name}</strong><small>${b.keywords.slice(0,2).join(' · ')}</small></span>${icon('chevron',15)}</button>`).join('')}</div></section>`;
 }

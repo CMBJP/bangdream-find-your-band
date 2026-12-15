@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {opening} from '../src/opening.mjs';
+import {lineupProfile} from '../src/band-profile.mjs';
+import {officialUrl} from '../src/stage.mjs';
 import {reveals} from '../src/reveal-config.mjs';
 import {recommend} from '../src/scoring.mjs';
 import {resultView,favoriteBlock} from '../src/result.mjs';
@@ -17,6 +19,18 @@ test('Our Notes lineup uses twelve distinct local icons and leaves the default n
   assert.equal(new Set(paths).size,12);
   for(const path of paths)assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);
   assert.equal(opening(bands,null,false).match(/class="band-index"/g).length,12);
+  assert.equal(html.match(/aria-controls="lineup-modal"/g).length,12);
+});
+test('lineup profiles share the result artwork and show only the selected band information',()=>{
+  for(const band of bands) {
+    const html=lineupProfile(band);
+    assert.ok(html.includes(band.theme.title));
+    assert.ok(html.includes(band.description));
+    assert.ok(html.includes(officialUrl(band)));
+    for(const keyword of band.keywords)assert.ok(html.includes('#'+keyword));
+    assert.match(html,/<form method="dialog">/);
+    assert.doesNotMatch(html,/bigscore|성향 일치도/);
+  }
 });
 test('Our Notes pairs each winner with its group artwork, logo, color and description',()=>{
   const pictures=new Set();
@@ -27,6 +41,8 @@ test('Our Notes pairs each winner with its group artwork, logo, color and descri
     }));
     const result=recommend(responses,questions,bands,model);
     const html=resultView(result,model,bands,'',true);
+    const banner=html.match(/<div class="winner-banner"[\s\S]*?<\/div>/)[0];
+    assert.ok(lineupProfile(band).includes(banner));
     const path=html.match(/class="winner-members" src="([^"]+)"/)[1];
     assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);
     pictures.add(path);

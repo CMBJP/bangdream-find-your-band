@@ -1,5 +1,5 @@
 import {loadData,storageKey,revision,loadSession,pad,score,copyText} from './shared.mjs';
-import {revealFor} from './reveal-config.mjs';
+import {revealFor,reveals} from './reveal-config.mjs';
 import {playReveal} from './reveal.mjs';
 import {recommend} from './scoring.mjs';
 import {opening,tag,icon} from './opening.mjs';
@@ -7,8 +7,13 @@ import {resultView,favoriteBlock} from './result.mjs';
 import {downloadResult} from './result-capture.mjs';
 import {loadReasonData} from './reasons.mjs';
 import {bindComparisons} from './comparison.mjs';
-import {officialUrl,stageScene,sceneFor} from './stage.mjs';
+import {stageScene,sceneFor} from './stage.mjs';
+import {lineupProfile} from './band-profile.mjs';
 const main=document.querySelector('#app'), modal=document.querySelector('#modal');
+const lineupModal=document.querySelector('#lineup-modal');
+lineupModal.addEventListener('click',event=>{
+  if(event.target===lineupModal)lineupModal.close();
+});
 const bipolar=['A에 매우 가까움','A에 조금 가까움','어느 한쪽에 치우치지 않음','B에 조금 가까움','B에 매우 가까움'];
 const music=['선호하지 않음','별로 선호하지 않음','보통','조금 선호함','매우 선호함'];
 const themeButtons=document.querySelectorAll('[data-theme-choice]');
@@ -124,7 +129,13 @@ async function init() {
     const button=e.target.closest('[data-action],[data-band]');if(!button)return;
     e.preventDefault();const action=button.dataset.action;
     if(button.dataset.band){
-      const b=bands.find(x=>x.id===button.dataset.band);dialog(`<h2>${b.name}</h2><p>${b.description}</p><p>${b.keywords.map(k=>'#'+k).join(' · ')}</p><a class="official" href="${officialUrl(b)}" target="_blank" rel="noopener noreferrer">공식 아티스트 페이지 ↗</a>`);return;
+      const band=bands.find(b=>b.id===button.dataset.band);
+      lineupModal.style.setProperty('--theme',band.theme.color);
+      lineupModal.style.setProperty('--band',reveals[band.id].mainColor);
+      lineupModal.innerHTML=lineupProfile(band);
+      lineupModal.showModal();
+      lineupModal.scrollTop=0;
+      return;
     }
     switch(action){
       case 'home':go('home');break;
