@@ -4,7 +4,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {opening} from '../src/opening.mjs';
 import {reveals} from '../src/reveal-config.mjs';
 import {recommend} from '../src/scoring.mjs';
-import {resultView} from '../src/result.mjs';
+import {resultView,favoriteBlock} from '../src/result.mjs';
+import {comparisonChart} from '../src/comparison.mjs';
 import {revision,loadSession} from '../src/shared.mjs';
 const read=name=>JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url)));
 const model=read('model'), bands=read('bands'), questions=read('questions');
@@ -82,7 +83,62 @@ test('unknown music renders human-readable effective weights and omits unknown p
   const result=recommend(responses,questions,bands,model);
   const html=resultView(result,model,bands,'');
   assert.match(html,/62\.5%/);assert.match(html,/37\.5%/);assert.match(html,/판단 보류/);
-  assert.match(html,/참고용/);assert.equal((html.match(/class="dot d0"/g)||[]).length,9);
+  assert.match(html,/참고용/);
+  const music=comparisonChart(model,result.profile,bands[0],'recommended','M');
+  assert.doesNotMatch(music,/radar-user/);
+  assert.match(music,/모든 응답이 판단 불가/);
+  assert.equal(music.match(/>판단 불가<\/span>/g).length,6);
+  assert.equal(music.match(/<rect /g).length,6);
+});
+test('comparison shows one group with five rings, exact scores and both poles',()=>{
+  const profile={V:[2.5,3,4,1,5,4.5],T:[3,2.5,1],M:[2,4,5,3,5,1]};
+  for(const group of ['V','T','M']) {
+    const html=comparisonChart(model,profile,bands[0],'recommended',group);
+    const axes=model.axes.filter(a=>a.group===group);
+    assert.equal(html.match(/<svg class="radar"/g).length,1);
+    assert.equal(html.split('class="radar-grid">')[1].split('</g>')[0].match(/<polygon /g).length,5);
+    assert.equal(html.match(/<text /g).length,axes.length);
+    assert.equal(html.match(/<circle /g).length,axes.length);
+    assert.equal(html.match(/<rect /g).length,axes.length);
+    assert.equal(html.match(/class="compare-metric"/g).length,axes.length);
+    assert.match(html,/class="compare-details">/);
+    axes.forEach(a=>{
+      assert.ok(html.includes('<strong>'+a.label+'</strong>'));
+      if(group!=='M')assert.ok(html.includes(a.low)&&html.includes(a.high));
+    });
+    if(group==='V') {
+      assert.match(html,/<circle cx="260" cy="118"/);
+      assert.match(html,/compare-user" aria-hidden="true"><span style="width:50%"/);
+    }
+  }
+});
+test('partial music draws only neighboring edges, including the last-to-first edge',()=>{
+  const html=comparisonChart(model,{M:[4,null,1,3,null,2]},bands[0],'favorite','M');
+  const user=html.split('class="radar-user">')[1].split('<text ')[0];
+  assert.doesNotMatch(user,/<polygon/);
+  assert.equal(user.match(/<circle /g).length,4);
+  assert.equal(user.match(/M[\d.]+,/g).length,2);
+  assert.match(user,/L260,74\.8/);
+  assert.equal(html.match(/>판단 불가<\/span>/g).length,2);
+});
+test('favorite comparisons always pair the user with the selected band, including first place',()=>{
+  const result=recommend(answers,questions,bands,model);
+  const original=structuredClone(result);
+  const html=resultView(result,model,bands,'',true);
+  const winner=bands.find(b=>b.id===result.rows[0].id);
+  assert.ok(html.includes(comparisonChart(model,result.profile,winner,'recommended')));
+  assert.equal(favoriteBlock(bands,result,model,''),'');
+  for(const band of bands) {
+    const block=favoriteBlock(bands,result,model,band.id);
+    const row=result.rows.find(r=>r.id===band.id);
+    assert.match(block,/나와 최애 밴드의 성향 비교/);
+    assert.ok(block.includes('--chart-band:'+reveals[band.id].mainColor));
+    assert.ok(block.includes(row.rank+'위 · '+row.score.toFixed(1)+'점'));
+    assert.ok(block.includes('차이는 '+(result.rows[0].score-row.score).toFixed(1)+'점'));
+    const scores=Array.from(block.matchAll(/class="compare-score">([\d.]+)\/5/g),m=>Number(m[1]));
+    assert.deepEqual(scores,result.profile.V.flatMap((v,i)=>[v,band.profile.V[i]]));
+  }
+  assert.deepEqual(result,original);
 });
 test('near winners are identified by raw scores, and TOP 3 includes a tie at third',()=>{
   const result=recommend(answers,questions,bands,model);

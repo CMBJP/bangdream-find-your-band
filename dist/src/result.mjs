@@ -3,7 +3,7 @@ import {groups,score,pad} from './shared.mjs';
 import {reveals} from './reveal-config.mjs';
 import {tag,icon} from './opening.mjs';
 import {buildReasons} from './reasons.mjs';
-const value = (profile,axis) => profile[axis.group][Number(axis.id.slice(1))-1];
+import {comparisonChart} from './comparison.mjs';
 // Lucide heart, users, music and git-compare. See assets/lucide-LICENSE.txt.
 const reasonIcons={
   V:'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
@@ -38,9 +38,6 @@ function reasonPanel(model,profile,band,data) {
     ${reasons.length?reasons.map(reasonItem).join(''):`<p>${escapeText(empty||'추천 이유를 표시할 수 없어요.')}</p>`}
   </section>`;
 }
-function graph(model,profiles) {
-  return `<div class="legend">${profiles.map((p,i)=>`<span class="key k${i}">${p.label}</span>`).join('')}</div>`+Object.entries(groups).map(([g,name])=>`<h4>${name}</h4>${model.axes.filter(a=>a.group===g).map(a=>`<div class="axis"><div class="axishead"><b>${a.label}</b><small>${profiles.map(p=>value(p.profile,a)??'판단 불가').join(' / ')}</small></div><div class="rail" aria-hidden="true">${profiles.map((p,i)=>value(p.profile,a)===null?'':`<i class="dot d${i}" style="left:${(value(p.profile,a)-1)*25}%"></i>`).join('')}</div><div class="endpoints"><span>${a.low}</span><span>${a.high}</span></div></div>`).join('')}`).join('');
-}
 function resultLogo(band) {
   return `<img class="result-logo" data-logo="${band.id}" src="${reveals[band.id].logo}" alt="${band.name}">`;
 }
@@ -61,9 +58,13 @@ function rankList(rows,all,bandById,ourNotes) {
 }
 export function favoriteBlock(bands,result,model,id) {
   if (!id) return '';
-  const favorite=bands.find(b=>b.id===id), row=result.rows.find(r=>r.id===id), winner=bands.find(b=>b.id===result.rows[0].id);
-  if (id===winner.id) return `<p class="notice">내 최애도 종합 추천 1위예요! 성향 일치도는 ${score(row.score)}점이에요.</p>`;
-  return `<p class="notice">최애 밴드 ${favorite.name}의 결과는 ${row.rank}위 · ${score(row.score)}점이에요. 종합 추천 1위와의 차이는 ${score(result.rows[0].score-row.score)}점이에요.</p><details><summary>추천 밴드와 최애의 15개 지표 비교</summary>${graph(model,[{label:winner.name,profile:winner.profile},{label:favorite.name,profile:favorite.profile}])}</details>`;
+  const favorite=bands.find(b=>b.id===id), row=result.rows.find(r=>r.id===id);
+  const gap=score(result.rows[0].score-row.score);
+  return `<p class="notice" role="status">최애 밴드 ${favorite.name}의 결과는 ${row.rank}위 · ${score(row.score)}점이에요.<br>종합 추천 1위와의 차이는 ${gap}점이에요.</p>
+    <details class="favorite-chart">
+      <summary>나와 최애 밴드의 성향 비교 ${icon('chevron',16)}</summary>
+      <div class="compare-body">${comparisonChart(model,result.profile,favorite,'favorite')}</div>
+    </details>`;
 }
 const perspectives={
   V:['같은 곳을 바라보는 밴드','나의 생각과 삶의 방향에 가장 깊이 공명하는 밴드'],
@@ -149,8 +150,10 @@ export function resultView(result,model,bands,favorite,ourNotes=false,reasonData
     ${rankList(result.rows.filter(r=>r.rank<=3),result.rows,bandById,ourNotes)}
     <details id="allranks"><summary>12개 밴드 전체 순위</summary>${rankList(result.rows,result.rows,bandById,ourNotes)}</details>
   </section>
-  <section class="panel"><h2>나와 추천 밴드의 성향 비교</h2><p>점은 1~5 척도에서의 위치예요. ‘판단 불가’인 항목은 내 점을 생략해요.</p>${graph(model,[{label:'나',profile:result.profile},{label:winner.name,profile:winner.profile}])}</section>
-  <section class="panel after">${tag('AFTER LIVE','MY FAVORITE')}<h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
+  <section class="panel"><h2>나와 추천 밴드의 성향 비교</h2><p>나의 성향과 추천 밴드의 특징을 비교해 보세요.</p>
+    ${comparisonChart(model,result.profile,winner,'recommended')}
+  </section>
+  <section class="panel after"><h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
   <section class="actions"><button class="primary" data-action="copy">결과 요약 복사</button><button class="secondary" data-action="card">결과 카드 저장</button><button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button></section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
 }
 export async function downloadCard(band,result) {

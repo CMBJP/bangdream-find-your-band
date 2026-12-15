@@ -5,6 +5,7 @@ import {recommend} from './scoring.mjs';
 import {opening,tag,icon} from './opening.mjs';
 import {resultView,favoriteBlock,downloadCard} from './result.mjs';
 import {loadReasonData} from './reasons.mjs';
+import {bindComparisons} from './comparison.mjs';
 import {officialUrl,stageScene,sceneFor} from './stage.mjs';
 const main=document.querySelector('#app'), modal=document.querySelector('#modal');
 const bipolar=['A에 매우 가까움','A에 조금 가까움','어느 한쪽에 치우치지 않음','B에 조금 가까움','B에 매우 가까움'];
@@ -56,13 +57,12 @@ async function init() {
     document.querySelector('#modalbody').innerHTML=html;
     if(!modal.open)modal.showModal();
   }
+  const preservePanelState=bindComparisons(main,model,bands,()=>result.profile);
   for(const button of themeButtons)button.addEventListener('click',()=>{
     if(button.getAttribute('aria-pressed')==='true')return;
     setTheme(button.dataset.themeChoice);
     try {localStorage.setItem(themeKey,button.dataset.themeChoice);} catch {notify('테마 선택을 저장할 수 없어요.');}
-    const expanded=[...main.querySelectorAll('details')].map(d=>d.open);
-    render();
-    main.querySelectorAll('details').forEach((d,i)=>d.open=expanded[i]);
+    preservePanelState(main,render);
   });
   function quiz() {
     const q=questions[session.index], i=session.index, m=q.type==='music', count=Object.keys(session.answers).length;
@@ -114,7 +114,9 @@ async function init() {
       document.querySelector('progress').value=count;document.querySelector('.quizhead span').textContent=count+' / 24 응답';
       document.querySelector('[data-action=next]').disabled=false;save();
     }else if(e.target.id==='favorite'&&page==='result'){
-      session.favorite=e.target.value;save();document.querySelector('#favorite-info').innerHTML=favoriteBlock(bands,result,model,session.favorite);
+      session.favorite=e.target.value;save();
+      const info=main.querySelector('#favorite-info');
+      preservePanelState(info,()=>{info.innerHTML=favoriteBlock(bands,result,model,session.favorite);});
     }
   });
   document.addEventListener('click',async e=>{

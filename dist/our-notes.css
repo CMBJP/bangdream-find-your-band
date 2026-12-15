@@ -214,7 +214,7 @@
     --reason-artist:#a39cea;
     padding:min(var(--inset),24px);
   }
-  .panel p,.ranknum,.ranks small,.fine,.axishead small,.endpoints,#modal p {color:var(--muted)}
+  .panel p,.ranknum,.ranks small,.fine,#modal p {color:var(--muted)}
   .panel p {margin:16px 0}
   .panel p small {display:block;line-height:19px}
   .panel p:has(small) br {display:none}
@@ -321,6 +321,14 @@
     color:color-mix(in srgb,var(--area-color) 65%,white);
     color:oklch(from var(--area-color) max(l,.74) min(c,.16) h);
   }
+  .area-winner,.area-tie{
+    padding-bottom: 0px;
+  }
+  :is(.area-winner,.area-tie) + :is(.area-winner,.area-tie) {
+    border-top:1px solid var(--line);
+    margin-top:10px;
+    padding-top:10px;
+  }
   @media screen and (forced-colors:none) {
     @supports (background-clip:text) and (color:oklch(from red l c h)) {
       .area.area-tie > small {
@@ -378,16 +386,6 @@
   }
   .panel summary {padding:15px 0 10px;border-bottom:1px solid var(--line)}
   #allranks summary {border-bottom:0}
-  .axishead {line-height:20px}
-  .endpoints {line-height:17px}
-  .rail {
-    background:linear-gradient(var(--match-border),var(--match-border)) center/100% 2px no-repeat;
-  }
-  /* The recommended band is second in the main chart and first in the favorite comparison. */
-  .panel {--first-marker:var(--lime);--second-marker:var(--match-accent)}
-  .after {--first-marker:var(--match-accent);--second-marker:var(--lime)}
-  .key.k0::before,.dot.d0 {background:var(--first-marker)}
-  .key.k1::before,.dot.d1 {border-color:var(--second-marker);background:var(--info-end)}
   .after select {
     min-height:44px;
     background:color-mix(in srgb,var(--theme) 17%,#283355);
