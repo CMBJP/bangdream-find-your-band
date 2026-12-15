@@ -1,0 +1,106 @@
+
+{
+  "version": "1.0",
+  "bipolar": {
+    "match": {
+      "strong_match": {
+        "title": "{axisLabel}",
+        "description": "당신과 {bandName}는 모두 ‘{directionLabel}’이라는 뚜렷한 성향을 공유해요."
+      },
+      "same_direction": {
+        "title": "{axisLabel}",
+        "description": "당신과 {bandName}는 모두 ‘{directionLabel}’ 쪽에 가까운 성향을 보여요."
+      },
+      "neutral_match": {
+        "title": "{axisLabel}",
+        "description": "당신과 {bandName}는 ‘{lowLabel}’와 ‘{highLabel}’ 사이에서 비슷한 균형을 보여요."
+      },
+      "near_neutral_match": {
+        "title": "{axisLabel}",
+        "description": "당신과 {bandName}는 어느 한쪽으로 크게 치우치지 않는 비슷한 성향을 보여요."
+      },
+      "user_stronger": {
+        "title": "{axisLabel}",
+        "description": "당신과 {bandName}는 ‘{directionLabel}’을 중시한다는 공통점이 있지만, 당신의 성향이 조금 더 뚜렷해요."
+      },
+      "band_stronger": {
+        "title": "{axisLabel}",
+        "description": "당신과 {bandName}는 ‘{directionLabel}’이라는 공통된 성향을 가지고 있으며, 밴드에서 그 특징이 조금 더 뚜렷하게 나타나요."
+      },
+      "user_neutral": {
+        "title": "{axisLabel}",
+        "description": "당신은 두 성향 사이에서 균형을 보이는 반면, {bandName}는 ‘{bandDirectionLabel}’ 쪽에 조금 더 가까워요."
+      },
+      "band_neutral": {
+        "title": "{axisLabel}",
+        "description": "당신은 ‘{userDirectionLabel}’ 쪽에 가까우며, {bandName}는 두 성향 사이에서 비교적 균형을 보여요."
+      }
+    },
+    "difference": {
+      "opposite_direction": {
+        "title": "{axisLabel}",
+        "description": "당신은 ‘{userDirectionLabel}’을 더 중시하는 반면, {bandName}는 ‘{bandDirectionLabel}’ 쪽에 가까워요."
+      },
+      "user_stronger": {
+        "title": "{axisLabel}",
+        "description": "두 성향의 방향은 비슷하지만, 당신이 ‘{directionLabel}’에 더 큰 가치를 두고 있어요."
+      },
+      "band_stronger": {
+        "title": "{axisLabel}",
+        "description": "두 성향의 방향은 비슷하지만, {bandName}에서 ‘{directionLabel}’이라는 특징이 더 강하게 나타나요."
+      },
+      "user_neutral": {
+        "title": "{axisLabel}",
+        "description": "당신은 두 성향 사이에서 균형을 보이지만, {bandName}는 ‘{bandDirectionLabel}’이라는 성향이 뚜렷해요."
+      },
+      "band_neutral": {
+        "title": "{axisLabel}",
+        "description": "당신은 ‘{userDirectionLabel}’이라는 성향이 뚜렷하지만, {bandName}는 두 성향 사이에서 비교적 균형을 보여요."
+      }
+    }
+  },
+  "music": {
+    "match": {
+      "high_match": {
+        "title": "{axisLabel}",
+        "description": "당신이 좋아하는 음악적 특징인 ‘{axisLabel}’은 {bandName}의 음악에서도 두드러져요."
+      },
+      "low_match": {
+        "title": "{axisLabel}",
+        "description": "당신이 상대적으로 덜 선호하는 음악적 특징인 ‘{axisLabel}’은 {bandName}의 음악에서도 비중이 낮아요."
+      },
+      "moderate_match": {
+        "title": "{axisLabel}",
+        "description": "이 음악적 특징에 대한 당신의 선호도와 {bandName}에서 나타나는 정도가 비슷해요."
+      },
+      "user_higher": {
+        "title": "{axisLabel}",
+        "description": "당신이 선호하는 ‘{axisLabel}’이라는 특징을 {bandName}의 음악에서도 만나볼 수 있어요."
+      },
+      "band_higher": {
+        "title": "{axisLabel}",
+        "description": "당신이 즐기는 음악적 특징인 ‘{axisLabel}’은 {bandName}의 음악에서 더욱 뚜렷하게 나타나요."
+      }
+    },
+    "difference": {
+      "user_higher": {
+        "title": "{axisLabel}",
+        "description": "당신은 ‘{axisLabel}’이라는 음악적 특징을 더 선호하지만, {bandName}의 음악에서는 해당 특징이 상대적으로 덜 두드러져요."
+      },
+      "band_higher": {
+        "title": "{axisLabel}",
+        "description": "{bandName}의 음악에서는 ‘{axisLabel}’이라는 특징이 두드러지지만, 당신의 선호도는 그보다 낮은 편이에요."
+      }
+    }
+  },
+  "fallback": {
+    "no_significant_difference": {
+      "title": "비슷한 성향",
+      "description": "응답을 분석한 결과, 비교 가능한 지표에서 특별히 큰 성향 차이는 나타나지 않았어요."
+    },
+    "insufficient_data": {
+      "title": "분석 데이터 부족",
+      "description": "응답 정보가 충분하지 않아 이 영역의 성향을 자세히 비교하기 어려워요."
+    }
+  }
+}

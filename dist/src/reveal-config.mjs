@@ -62,7 +62,7 @@ const bands = [
     line:'단 한 번뿐인 삶에, 행복이 깃들기를.', logo:'Millsage_logo.png'
   },
   {
-    id:'ikka-dumb-rock', name:'一家Dumb Rock!', mainColor:'#FFAA33',
+    id:'ikka-dumb-rock', name:'일가Dumb Rock!', mainColor:'#FFAA33',
     line:'골치 아픈 세상 따위, 신나게 날려 버리자!', logo:'Ikka_Dumb_Rock!_logo.png'
   }
 ];
