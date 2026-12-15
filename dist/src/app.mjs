@@ -19,11 +19,12 @@ const bipolar=['A에 매우 가까움','A에 조금 가까움','어느 한쪽에
 const music=['선호하지 않음','별로 선호하지 않음','보통','조금 선호함','매우 선호함'];
 const themeButtons=document.querySelectorAll('[data-theme-choice]');
 const themeKey='find-your-band:theme:'+new URL('../',import.meta.url).pathname;
-const isOurNotes=()=>document.documentElement.dataset.theme==='our-notes';
+const themeColors={'our-notes':'#141a38',garupa:'#fff2f7',default:'#101113'};
+const usesNotesLayout=()=>document.documentElement.dataset.theme!=='default';
 function setTheme(theme) {
-  if(![...themeButtons].some(b=>b.dataset.themeChoice===theme))return;
+  if(!Object.hasOwn(themeColors,theme))return;
   document.documentElement.dataset.theme=theme;
-  document.querySelector('meta[name="theme-color"]').content=isOurNotes()?'#141a38':'#101113';
+  document.querySelector('meta[name="theme-color"]').content=themeColors[theme];
   for(const button of themeButtons)button.setAttribute('aria-pressed',button.dataset.themeChoice===theme);
 }
 try {setTheme(localStorage.getItem(themeKey));} catch { /* Storage is optional. */ }
@@ -60,25 +61,29 @@ async function init() {
     clearTimeout(cueTimer);
     page=p;if(session){session.page=p;save();}render();main.focus({preventScroll:true});window.scrollTo(0,0);
   }
-  function dialog(html) {
+  function dialog(html,showThemeChoice=false) {
+    modal.querySelector('[data-theme-choice]').hidden=!showThemeChoice||!usesNotesLayout();
     document.querySelector('#modalbody').innerHTML=html;
     if(!modal.open)modal.showModal();
   }
   const preservePanelState=bindComparisons(main,model,bands,()=>result.profile);
   for(const button of themeButtons)button.addEventListener('click',()=>{
     if(button.getAttribute('aria-pressed')==='true')return;
+    const wasNotesLayout=usesNotesLayout();
+    if(modal.contains(button))modal.close();
     setTheme(button.dataset.themeChoice);
     try {localStorage.setItem(themeKey,button.dataset.themeChoice);} catch {notify('테마 선택을 저장할 수 없어요.');}
-    preservePanelState(main,render);
+    // The two illustrated themes share the same DOM, including open comparisons and in-flight animations.
+    if(wasNotesLayout!==usesNotesLayout())preservePanelState(main,render);
   });
   function quiz() {
     const q=questions[session.index], i=session.index, m=q.type==='music', count=Object.keys(session.answers).length;
     const act=i<12?['01','VALUE','가치관']:i<18?['02','TEAM','소속 적합성']:['03','MUSIC','음악 취향'];
-    const prompt=isOurNotes()?q.prompt.replace('. ','. <br>'):q.prompt;
+    const prompt=usesNotesLayout()?q.prompt.replace('. ','. <br>'):q.prompt;
     const options=(m?music:bipolar).map((t,j)=>[j+1,t]);if(m) options.push([null,'잘 모르겠다']);
     return `<section class="quiz">${tag('ACT '+act[0],act[1])}<div class="quizhead"><h1>${act[2]}</h1><span>${count} / 24 응답</span></div><progress max="24" value="${count}" aria-label="전체 응답 진행률"></progress>
     <div class="qpanel"><small class="eyebrow">QUESTION ${pad(i+1)} / 24</small><h2>${prompt}</h2>${m?'<p>이런 음악을 얼마나 선호하나요?</p>':`<div class="ab"><div><b>A</b><span>${q.a}</span></div><div><b>B</b><span>${q.b}</span></div></div>`}
-    ${m&&!isOurNotes() ? `<fieldset><legend>${m?'나의 선호도':'나와 가까운 정도'}</legend>${options.map(([v,t],j)=>`<label class="option"><input type="radio" name="answer" value="${v}" ${session.answers[q.id]===v?'checked':''}><span class="radio"></span><span>${t}</span><small>${v===null?'?':pad(j+1)}</small></label>`).join('')}</fieldset>` : answerScale(m,session.answers[q.id])}
+    ${m&&!usesNotesLayout() ? `<fieldset><legend>${m?'나의 선호도':'나와 가까운 정도'}</legend>${options.map(([v,t],j)=>`<label class="option"><input type="radio" name="answer" value="${v}" ${session.answers[q.id]===v?'checked':''}><span class="radio"></span><span>${t}</span><small>${v===null?'?':pad(j+1)}</small></label>`).join('')}</fieldset>` : answerScale(m,session.answers[q.id])}
     <div class="qnav"><button class="secondary" data-action="prev">${icon('back',17)} ${i?'이전':'오프닝'}</button><button class="primary" data-action="next" ${Object.hasOwn(session.answers,q.id)?'':'disabled'}>${i===23?'결과 보기':'다음 문항'} ${icon('arrow',17)}</button></div>
     ${count===24&&i<23?'<button class="textbutton" data-action="finish">수정한 답변으로 결과 보기</button>':''}</div></section>`;
   }
@@ -87,11 +92,11 @@ async function init() {
     resultMotion?.dispose();
     resultMotion=null;
     document.querySelector('header a[href="#opening"][data-action="home"]:not(.brand)')?.classList.toggle('on',page==='home');
-    if(page==='home')main.innerHTML=opening(bands,session,isOurNotes());
+    if(page==='home')main.innerHTML=opening(bands,session,usesNotesLayout());
     if(page==='quiz')main.innerHTML=quiz();
     if(page==='result') {
       result=recommend(session.answers,questions,bands,model);
-      main.innerHTML=resultView(result,model,bands,session.favorite,isOurNotes(),reasonData);
+      main.innerHTML=resultView(result,model,bands,session.favorite,usesNotesLayout(),reasonData);
       resultMotion=mountResultMotion(main.querySelector('.result'),seen);
     }
   }
@@ -146,7 +151,7 @@ async function init() {
     switch(action){
       case 'home':go('home');break;
       case 'lineup':go('home');document.querySelector('#lineup').scrollIntoView();break;
-      case 'guide':dialog('<h2>테스트 안내</h2><p>24문항에 약 4~6분이 걸려요. 평소의 나와 가장 가까운 답을 골라 주세요.</p><p>가치관 12문항(50%), 소속 적합성 6문항(30%), 음악 취향 6문항(20%)을 바탕으로 12개 밴드를 비교해요.</p><p>음악에서 ‘잘 모르겠다’를 고르면 해당 항목은 계산에서 빠져요. 최애 밴드는 결과를 본 뒤 비교할 수 있어요.</p><p>진행 상황은 이 브라우저에 저장돼요. 답변은 외부로 전송되지 않아요.</p>');break;
+      case 'guide':dialog('<h2>테스트 안내</h2><p>24문항에 약 4~6분이 걸려요. 평소의 나와 가장 가까운 답을 골라 주세요.</p><p>가치관 12문항(50%), 소속 적합성 6문항(30%), 음악 취향 6문항(20%)을 바탕으로 12개 밴드를 비교해요.</p><p>음악에서 ‘잘 모르겠다’를 고르면 해당 항목은 계산에서 빠져요. 최애 밴드는 결과를 본 뒤 비교할 수 있어요.</p><p>진행 상황은 이 브라우저에 저장돼요. 답변은 외부로 전송되지 않아요.</p>',true);break;
       case 'start':start();break;
       case 'restart':dialog('<h2>처음부터 다시 할까요?</h2><p>지금까지의 답변과 최애 선택을 지우고 첫 문항으로 돌아가요.</p><button class="primary" data-action="confirm-restart">다시 시작하기</button>');break;
       case 'confirm-restart':modal.close();start();break;

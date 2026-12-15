@@ -1,6 +1,8 @@
 # BanG Dream! — Find Your Band
 
-아워노츠 UI 개정판입니다. 24개 질문에 응답하고, 가치관·소속 적합성·음악 취향을 기준으로 12개 밴드와 나를 비교하는 한국어 팬메이드 웹사이트입니다. 예상 소요 시간은 4~6분입니다.
+24개 질문에 응답하고, 가치관·소속 적합성·음악 취향을 기준으로 12개 밴드와 나를 비교하는 한국어 팬메이드 웹사이트입니다. 예상 소요 시간은 4~6분입니다.
+
+헤더에서 아워노츠와 걸즈 밴드 파티! 테마를 전환할 수 있습니다. 선택은 브라우저에 저장됩니다. 기존 기본 테마는 테스트 안내에서 선택할 수 있습니다. 두 일러스트 테마는 `our-notes.css`의 레이아웃을 공유하며, `garupa.css`는 걸즈 밴드 파티! 전용 색상과 배경을 지정합니다.
 
 ## 로컬 실행
 
@@ -16,7 +18,7 @@ Windows에서 Python 런처를 사용하면 `py -m http.server 8000`으로 실�
 
 공개 범위를 확인한 뒤 직접 배포할 때 사용하는 절차입니다.
 
-1. ZIP 안의 `index.html`, `debug.html`, `reveal.html`, `preview.css`, `reveal.css`, `style.css`, `our-notes.css`, `assets/`, `src/`, `data/`를 저장소의 배포 브랜치 루트에 함께 둡니다. 파일과 폴더의 이름 및 대소문자를 유지합니다.
+1. ZIP 안의 `index.html`, `debug.html`, `reveal.html`, `preview.css`, `reveal.css`, `style.css`, `our-notes.css`, `garupa.css`, `assets/`, `src/`, `data/`를 저장소의 배포 브랜치 루트에 함께 둡니다. 파일과 폴더의 이름 및 대소문자를 유지합니다.
 2. 저장소의 Settings → Pages에서 브랜치를 통한 배포를 선택한 뒤 해당 브랜치의 `/(root)`를 지정합니다.
 3. 배포가 완료되면 Pages에 표시되는 주소에서 시작 버튼을 누릅니다. 같은 주소 뒤에 `debug.html`을 붙이면 검증 화면을 열 수 있습니다.
 

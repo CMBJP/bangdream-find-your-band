@@ -1076,6 +1076,13 @@ dialog h2 {
 dialog form {
   margin-top:15px;
 }
+#modal [data-theme-choice] {
+  margin-inline-start:12px;
+  min-height:44px;
+  color:var(--lime);
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
 html:has(#lineup-modal[open]) {overflow:hidden}
 #lineup-modal {
   --tint:color-mix(in srgb,var(--band) 65%,var(--theme));

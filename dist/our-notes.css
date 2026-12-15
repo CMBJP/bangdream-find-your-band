@@ -1,4 +1,5 @@
-:root[data-theme="our-notes"] {
+/* Shared layout and typography. Garupa's palette is loaded afterwards. */
+:root:is([data-theme="our-notes"],[data-theme="garupa"]) {
   --bg:#10162d;
   --panel:#20294b;
   --line:#495575;

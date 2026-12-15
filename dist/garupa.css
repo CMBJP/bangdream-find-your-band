@@ -1,0 +1,160 @@
+/* Colour and surface overrides only. Layout, type and motion live in the shared styles. */
+:root[data-theme="garupa"] {
+  color-scheme:light;
+  --bg:#fff4f8;
+  --panel:#fff;
+  --line:#ded6df;
+  --ink:#343041;
+  --muted:#5c5667;
+  --lime:#bc104f;
+  --theme:var(--lime);
+  --user:#39425f;
+  --art:url("assets/garupa_bg.jpg");
+  --edge:1px solid var(--line);
+  --surface:linear-gradient(120deg,#fff,#fffbfd);
+  --pink:#ef2169;
+  --blue:#06659d;
+  --lift:0 2px 0 #61375017,0 5px 14px #8545620d;
+  --live:repeating-linear-gradient(130deg,#fff1 0 4px,transparent 4px 10px),
+    linear-gradient(#fa397a,#e4115b 48%,#cf004b 50%,#e80055);
+
+  body {
+    background:radial-gradient(circle,#df739921 .9px,transparent 1.2px) 0 0/12px 12px,
+      linear-gradient(125deg,#fff0f7,#fffaf5 52%,#eef8ff);
+  }
+  header {background:linear-gradient(#fff,#fffafbf7);border-color:#ffb9d2;box-shadow:0 2px 7px #b3386415}
+  .brand {color:var(--pink)}
+  .brand small {color:var(--muted);border-color:#ffc1d6}
+  .navwrap nav [data-action] {color:var(--muted)}
+  .navwrap nav .on,.navwrap nav [data-action]:focus-visible {color:var(--lime)}
+  .navwrap .themes {background:#f4edf2;box-shadow:inset 0 1px 3px #59364738}
+  .themes [aria-pressed="true"] img {box-shadow:0 0 0 2px var(--pink)}
+  footer {color:var(--muted);border-top-color:var(--line)}
+
+  .secondary,select,textarea,.unknown span {
+    background:linear-gradient(#fff,#f9f8fc);
+    border-color:#bbb7c5;
+    color:var(--ink);
+  }
+  .primary,.secondary {box-shadow:inset 0 0 0 2px #fff9,0 2px 0 #503b5438}
+  .primary,.unknown :checked+span {
+    background:var(--live);
+    color:white;
+    border-color:#c50d52;
+    text-shadow:0 1px 2px #910136;
+  }
+  .secondary {
+    background:linear-gradient(#fff,#e2f8ff 48%,#c7edff 50%,#dbf6ff);
+    border-color:#6eb5db;
+    color:var(--blue);
+  }
+  select option {background:var(--panel)}
+  .panel,.qpanel {box-shadow:var(--lift)}
+  #modal,#lineup-modal {box-shadow:0 12px 48px #33152642}
+  #modal::backdrop,#lineup-modal::backdrop {background:#24182caf}
+  #lineup-modal {
+    --lineup-base:var(--panel);
+    --banner-bg:color-mix(in srgb,var(--tint) 18%,white);
+    --lineup-accent:color-mix(in srgb,var(--tint) 55%,#211726);
+  }
+  #toast {background:var(--ink);color:white}
+  .stage,.eyebrow {color:var(--lime)}
+  .stage i,.qpanel .eyebrow::before {background:linear-gradient(135deg,#ff83a6,var(--pink))}
+  .stage b {color:var(--muted)}
+
+  /* Opening illustration fades behind the copy, above it on narrow screens. */
+  .hero {background:#fff;box-shadow:var(--lift)}
+  .hero::before {background:var(--art) 60% top/cover no-repeat}
+  .hero::after {
+    background:linear-gradient(90deg,#fff 15%,#fff9fdf7 27%,#fff7fbbf 36%,transparent 58%);
+  }
+  .hero-label {color:var(--lime)}
+  .hero h1 em {color:var(--pink)}
+  .hero-label span,.hero h1 em span {color:#ffb310}
+  .hero-label i {background:#ff91b5}
+  .hero h1,.intro {color:var(--ink);text-shadow:0 2px 0 #fff}
+  @media(min-width:651px) and (max-width:1050px) {
+    .hero::after {background:linear-gradient(90deg,#fff 15%,#fff9fdf5 33%,#fff7fbcc 42%,transparent 61%)}
+  }
+  @media(max-width:650px) {
+    .hero::before {background-size:auto 83%;background-position:57% top}
+    .hero::after {background:linear-gradient(0deg,#fff 27%,#fffbfe 44%,#fff9fcec 56%,transparent 67%)}
+  }
+  .bandtile {
+    color:var(--ink);
+    border-color:color-mix(in srgb,var(--band) 33%,#e3dfe6);
+    background:linear-gradient(110deg,color-mix(in srgb,var(--band) 14%,white),#fff 74%);
+    box-shadow:var(--lift);
+  }
+  .bandtile small {color:var(--muted)}
+  .bandtile svg {color:color-mix(in srgb,var(--band) 70%,var(--ink))}
+
+  /* Quiz */
+  progress {background:#e8dfe7}
+  progress::-webkit-progress-bar {background:#e8dfe7}
+  progress::-webkit-progress-value {background:var(--live)}
+  progress::-moz-progress-bar {background:var(--live)}
+  .qpanel {background:linear-gradient(125deg,#fffffff7,#fff9fcf0),var(--art) center 22%/cover}
+  .ab>div {background:#effaff;border-color:#93d1ee}
+  .ab>div+div {background:#fff2f7;border-color:#f6a5c3}
+  .ab b,.poles span:first-child {color:var(--blue)}
+  .ab div+div b,.poles span:last-child {color:var(--lime)}
+  .scale-row::before {background:linear-gradient(90deg,#39ade4,#c3bed1,#fc5891)}
+  .circle-choice {--ring:#199cda}
+  .circle-choice:nth-child(3) {--ring:#8b849b}
+  .circle-choice:nth-child(n+4),.music .circle-choice {--ring:var(--pink)}
+  .circle-choice span {background:white}
+  .scale input:focus-visible+span {outline-color:var(--ink)}
+  .circle-choice input:checked+span {box-shadow:inset 0 0 0 3px white,0 0 0 3px color-mix(in srgb,var(--ring) 18%,transparent)}
+  .poles {color:var(--muted)}
+  .music .scale-row::before {background:linear-gradient(90deg,var(--pink),#ffc0d7)}
+  .music .poles span:first-child {color:var(--lime)}
+
+  /* Keep the original dark stage legible on the fallback reveal. */
+  .cue {color:#f7f8ff}
+  .cue .stage {color:#b9dfee}
+  .cue .stage b {color:#858fac}
+
+  /* Keep the original band colours for graphics, with darker variants for type. */
+  .result {
+    --info-start:color-mix(in srgb,var(--theme) 6%,white);
+    --info-end:#fff;
+    --match-border:color-mix(in srgb,var(--theme) 30%,#e3dfe6);
+    --match-accent:color-mix(in srgb,var(--theme) 55%,#211726);
+  }
+  .winner-feature {
+    --banner-bg:color-mix(in srgb,var(--theme) 18%,white);
+    --match-score:var(--match-accent);
+    --match-tags:var(--match-accent);
+    --match-link:var(--match-accent);
+  }
+  .notice {background:color-mix(in srgb,var(--theme) 9%,white)}
+  .reason-item h3 svg {color:var(--match-accent)}
+  .reason-track--artist > span {box-shadow:inset 0 0 0 1px #33244626}
+  .area:is(.area-winner,.area-tie) > small {color:color-mix(in srgb,var(--area-color) 55%,#211726)}
+  .area > small:last-child {opacity:.9}
+  .ranks li {--rank-ink:color-mix(in srgb,var(--rank-color) 55%,#211726)}
+  .rank-track {background:#e6e3eb}
+  .rank-track::before {background:var(--rank-color)}
+  @supports (color:oklch(from red l c h)) {
+    .result {--match-accent:oklch(from var(--theme) min(l,.49) c h)}
+    .winner-feature {--match-score:oklch(from var(--theme) min(l,.54) c h)}
+    .area:is(.area-winner,.area-tie) > small {color:oklch(from var(--area-color) min(l,.45) c h)}
+    .ranks li {--rank-ink:oklch(from var(--rank-color) min(l,.49) c h)}
+    .rank-track::before {background:oklch(from var(--rank-color) min(l,.71) c h)}
+  }
+  @media screen and (forced-colors:none) {
+    @supports (background-clip:text) and (color:oklch(from red l c h)) {
+      .area.area-tie > small {color:transparent;filter:brightness(.52)}
+    }
+  }
+  .after select {background:#fff;border-color:var(--match-border)}
+  .compare-tabs {background:#edeaf1}
+  .compare-tabs [aria-selected=true] {background:var(--live);color:white}
+  @media(hover:hover) {
+    .primary:hover:enabled {background:var(--live);filter:brightness(1.06)}
+    .navwrap nav [data-action]:hover,.panel summary:hover,.official:hover {color:var(--lime)}
+    .bandtile:hover {background:linear-gradient(110deg,color-mix(in srgb,var(--band) 23%,white),#fff)}
+    .circle-choice input:hover:not(:checked)+span {background:color-mix(in srgb,var(--ring) 18%,white)}
+  }
+}

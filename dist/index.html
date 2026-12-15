@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="ko" data-theme="our-notes"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141a38"><title>BanG Dream! — Find Your Band</title><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="our-notes.css"><link rel="stylesheet" href="reveal.css"></head><body>
+<html lang="ko" data-theme="our-notes"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141a38"><title>BanG Dream! — Find Your Band</title><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="our-notes.css"><link rel="stylesheet" href="garupa.css"><link rel="stylesheet" href="reveal.css"></head><body>
 <header><div class="navwrap"><a class="brand" href="#opening" data-action="home"><img src="assets/icon.svg" width="34" height="34" alt=""><span>BanG Dream! <small>Find Your Band</small></span></a>
 <nav aria-label="주 메뉴"><a href="#opening" data-action="home">오프닝</a><a href="#lineup" data-action="lineup">밴드 라인업</a><button data-action="guide">테스트 안내</button>
   <div class="themes" role="group" aria-label="디자인 테마">
     <button data-theme-choice="our-notes" aria-pressed="true" aria-label="아워노츠 테마" title="아워노츠 테마">
       <img src="assets/our_notes.webp" width="24" height="24" alt="">
     </button>
-    <button data-theme-choice="default" aria-pressed="false" aria-label="기본 테마" title="기본 테마">
+    <button data-theme-choice="garupa" aria-pressed="false" aria-label="걸즈 밴드 파티! 테마" title="걸즈 밴드 파티! 테마">
       <img src="assets/garupa.webp" width="24" height="24" alt="">
     </button>
   </div>
 </nav></div></header>
 <main id="app" tabindex="-1"><p>테스트를 준비하고 있어요.</p></main><footer><span>Find Your Band <i>✳</i> BanG Dream!</span><small>비공식 팬메이드 프로젝트</small></footer>
 <dialog id="lineup-modal" aria-labelledby="lineup-title"></dialog>
-<dialog id="modal"><div id="modalbody"></div><form method="dialog"><button class="secondary">닫기</button></form></dialog><div id="toast" role="status"></div><script type="module" src="src/app.mjs"></script></body></html>
+<dialog id="modal"><div id="modalbody"></div><form method="dialog"><button class="secondary">닫기</button><button type="button" data-theme-choice="default" aria-pressed="false" hidden>기본 테마로 전환</button></form></dialog><div id="toast" role="status"></div><script type="module" src="src/app.mjs"></script></body></html>
