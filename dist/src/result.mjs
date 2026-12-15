@@ -156,16 +156,3 @@ export function resultView(result,model,bands,favorite,ourNotes=false,reasonData
   <section class="panel after"><h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
   <section class="actions"><button class="primary" data-action="copy">결과 요약 복사</button><button class="secondary" data-action="card">결과 카드 저장</button><button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button></section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
 }
-export async function downloadCard(band,result) {
-  const canvas=document.createElement('canvas'); canvas.width=1000;canvas.height=640;
-  const c=canvas.getContext('2d'); const img=new Image();img.src='assets/live-stage.webp';await img.decode();
-  c.drawImage(img,0,0,1000,640);c.fillStyle='rgba(9,15,48,.82)';c.fillRect(0,0,1000,640);
-  c.fillStyle='#9aedea';c.font='bold 28px sans-serif';c.fillText('FIND YOUR BAND.   /   ENCORE',60,75);
-  c.fillStyle='#f1f2ea';c.font='bold 46px sans-serif';c.fillText(band.name,60,205,880);
-  c.font='27px sans-serif';c.fillText(band.theme.title,60,267,870);
-  c.fillStyle=band.theme.color;c.font='bold 72px sans-serif';c.fillText(score(result.rows[0].score)+'점',60,390);
-  c.fillStyle='#ecede2';c.font='24px sans-serif';c.fillText('성향 일치도  ·  '+(result.rows.filter(r=>r.rank===1).length>1?'공동 1위':'종합 1위'),60,508);
-  c.fillText('BanG Dream!  /  비공식 팬메이드 테스트',60,579);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png')); if(!blob) throw Error();
-  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='Find-Your-Band-'+band.id+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-}

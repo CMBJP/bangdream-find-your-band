@@ -3,7 +3,8 @@ import {revealFor} from './reveal-config.mjs';
 import {playReveal} from './reveal.mjs';
 import {recommend} from './scoring.mjs';
 import {opening,tag,icon} from './opening.mjs';
-import {resultView,favoriteBlock,downloadCard} from './result.mjs';
+import {resultView,favoriteBlock} from './result.mjs';
+import {downloadResult} from './result-capture.mjs';
 import {loadReasonData} from './reasons.mjs';
 import {bindComparisons} from './comparison.mjs';
 import {officialUrl,stageScene,sceneFor} from './stage.mjs';
@@ -143,7 +144,19 @@ async function init() {
         const summary='BanG Dream! — Find Your Band\n'+result.rows.filter(r=>r.rank<=3).map(r=>r.rank+'위 '+r.name+' · '+score(r.score)+'점').join('\n')+'\n비공식 팬메이드 성향 테스트';
         if(await copyText(summary))notify('결과 요약을 복사했어요.');else{dialog('<h2>결과 요약</h2><textarea readonly></textarea>');modal.querySelector('textarea').value=summary;modal.querySelector('textarea').select();}break;
       }
-      case 'card':try{await downloadCard(bands.find(b=>b.id===result.rows[0].id),result);notify('PNG 카드 저장을 요청했어요.');}catch{notify('이미지를 저장할 수 없어요.');}break;
+      case 'card':{
+        button.disabled=true;
+        try {
+          await downloadResult(button.closest('.result'),result.rows[0].id);
+          notify('결과 본문 PNG 저장을 요청했어요.');
+        } catch(error) {
+          console.error('결과 본문 저장 실패',error);
+          notify('이미지를 저장할 수 없어요. 다시 시도해 주세요.');
+        } finally {
+          button.disabled=false;
+        }
+        break;
+      }
     }
   });
   render();
