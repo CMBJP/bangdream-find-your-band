@@ -1,38 +1,42 @@
 import {stageScene,officialUrl,artistSlug} from './stage.mjs';
 import {groups,score,pad} from './shared.mjs';
 import {reveals} from './reveal-config.mjs';
-import {tag} from './opening.mjs';
+import {tag,icon} from './opening.mjs';
+import {buildReasons} from './reasons.mjs';
 const value = (profile,axis) => profile[axis.group][Number(axis.id.slice(1))-1];
-function tendency(axis,x) {
-  if (axis.group==='M') return x===3?'보통':x<3?'낮은 선호':'높은 선호';
-  return x===3?'두 방향의 균형':x<3?axis.low:axis.high;
+// Lucide heart, users, music and git-compare. See assets/lucide-LICENSE.txt.
+const reasonIcons={
+  V:'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  T:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  M:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  difference:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M11 18H8a2 2 0 0 1-2-2V9"/>'
+};
+const escapeText=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function reasonBar(label,points,role) {
+  return `<span>${escapeText(label)}</span>
+    <span class="reason-track reason-track--${role}" aria-hidden="true"><span style="width:${points/5*100}%"></span></span>
+    <span class="reason-score">${points}/5</span>`;
 }
-function reasons(model,profile,band) {
-  const known=model.axes.map(a=>({a,u:value(profile,a),b:value(band.profile,a)}))
-    .filter(d=>d.u!==null).map(d=>({...d,gap:Math.abs(d.u-d.b)}));
-  const closest=known.slice().sort((x,y)=>x.gap-y.gap || Math.abs(y.u-3)-Math.abs(x.u-3)).slice(0,2);
-  const different=known.slice().sort((x,y)=>y.gap-x.gap)[0];
-  const line=({a,u,b,gap})=>{
-    let explanation;
-    if(a.group==='M') {
-      if(u===3) explanation='이 소리에 대한 내 선호는 보통이에요.';
-      else if(u>3 && b>3) explanation='내가 즐기는 음악적 특징이 이 밴드의 사운드에서도 두드러져요.';
-      else if(u<3 && b<3) explanation='내가 덜 찾는 음악적 특징의 비중이 이 밴드에서도 낮아요.';
-      else explanation='내 선호도와 밴드에서 이 소리가 두드러지는 정도에 차이가 있어요.';
-    } else if(u===3 && b===3) explanation='나와 밴드 모두 두 방향 사이의 가운데에 있어요.';
-    else if(u===3) explanation='나는 두 방향 사이에서 균형을 보였고, 밴드는 ‘'+tendency(a,b)+'’ 쪽에 더 가까워요.';
-    else if(b===3) explanation='나는 ‘'+tendency(a,u)+'’ 쪽에 기울고, 밴드는 두 방향 사이의 가운데에 있어요.';
-    else if((u-3)*(b-3)>0) explanation='나와 밴드 모두 ‘'+tendency(a,u)+'’ 쪽에 가까워요.';
-    else explanation='나는 ‘'+tendency(a,u)+'’, 밴드는 ‘'+tendency(a,b)+'’ 쪽에 가까워요.';
-    return `<p><strong>${a.label}</strong> · ${explanation}<br><small>나 ${u}점 · 밴드 ${b}점 · 차이 ${gap}점</small></p>`;
-  };
-  return closest.map(line).join('') + (different.gap>0&&!closest.includes(different)?'<h4>가장 다른 점</h4>'+line(different):'');
+function reasonItem({type,group,title,description,axisLabel,axisId,gap,bandName,userScore,bandScore}) {
+  return `<article class="reason-item">
+    <h3><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${reasonIcons[type==='difference'?type:group]}</svg>${escapeText(title)}</h3>
+    <p class="reason-description">${escapeText(description)}</p>
+    <details>
+      <summary>분석 근거 <span class="expand-label">펼치기</span><span class="collapse-label">접기</span>${icon('chevron',14)}<span class="visually-hidden"> · ${escapeText(axisLabel)}</span></summary>
+      <div class="reason-content"><div class="reason-evidence">
+        <div class="reason-metric"><span>${escapeText(axisLabel)}</span><span>차이 ${gap}점</span></div>
+        <div class="reason-bars">${reasonBar('나',userScore,'user')}${reasonBar(bandName,bandScore,'artist')}</div>
+      </div></div>
+    </details>
+  </article>`;
 }
-function valueAnalysis(model,profile) {
-  const axes=model.axes.filter(a=>a.group==='V');
-  const top=axes.slice().sort((a,b)=>Math.abs(value(profile,b)-3)-Math.abs(value(profile,a)-3)).slice(0,2);
-  if (top.every(a=>value(profile,a)===3)) return '여섯 가치관 지표 모두 가운데에 있어요. 두 방향 사이에서 한쪽으로 기울지 않는 응답 패턴이에요.';
-  return top.filter(a=>value(profile,a)!==3).map(a=>`${a.label}에서는 ‘${tendency(a,value(profile,a))}’ 쪽에 ${Math.abs(value(profile,a)-3)<=.5?'조금 ':''}더 가까워요.`).join(' ');
+function reasonPanel(model,profile,band,data) {
+  const reasons=buildReasons(model,profile,band,data);
+  const empty=data?.common?.fallback?.insufficient_data?.description;
+  return `<section class="panel reason-section" style="--reason-band:${reveals[band.id].mainColor}">
+    <h2>이 밴드를 추천한 이유</h2>
+    ${reasons.length?reasons.map(reasonItem).join(''):`<p>${escapeText(empty||'추천 이유를 표시할 수 없어요.')}</p>`}
+  </section>`;
 }
 function graph(model,profiles) {
   return `<div class="legend">${profiles.map((p,i)=>`<span class="key k${i}">${p.label}</span>`).join('')}</div>`+Object.entries(groups).map(([g,name])=>`<h4>${name}</h4>${model.axes.filter(a=>a.group===g).map(a=>`<div class="axis"><div class="axishead"><b>${a.label}</b><small>${profiles.map(p=>value(p.profile,a)??'판단 불가').join(' / ')}</small></div><div class="rail" aria-hidden="true">${profiles.map((p,i)=>value(p.profile,a)===null?'':`<i class="dot d${i}" style="left:${(value(p.profile,a)-1)*25}%"></i>`).join('')}</div><div class="endpoints"><span>${a.low}</span><span>${a.high}</span></div></div>`).join('')}`).join('');
@@ -58,7 +62,7 @@ function rankList(rows,all,bandById,ourNotes) {
 export function favoriteBlock(bands,result,model,id) {
   if (!id) return '';
   const favorite=bands.find(b=>b.id===id), row=result.rows.find(r=>r.id===id), winner=bands.find(b=>b.id===result.rows[0].id);
-  if (id===winner.id) return `<p class="notice">내 최애도 종합 추천 1위예요! 선택한 밴드는 ${favorite.name}입니다. 성향 일치도는 ${score(row.score)}점이에요.</p>`;
+  if (id===winner.id) return `<p class="notice">내 최애도 종합 추천 1위예요! 성향 일치도는 ${score(row.score)}점이에요.</p>`;
   return `<p class="notice">최애 밴드 ${favorite.name}의 결과는 ${row.rank}위 · ${score(row.score)}점이에요. 종합 추천 1위와의 차이는 ${score(result.rows[0].score-row.score)}점이에요.</p><details><summary>추천 밴드와 최애의 15개 지표 비교</summary>${graph(model,[{label:winner.name,profile:winner.profile},{label:favorite.name,profile:favorite.profile}])}</details>`;
 }
 const perspectives={
@@ -129,7 +133,7 @@ function winnerView(winner,tied,bandNames,points,ourNotes) {
   </section>`;
 }
 
-export function resultView(result,model,bands,favorite,ourNotes=false) {
+export function resultView(result,model,bands,favorite,ourNotes=false,reasonData) {
   const bandById=id=>bands.find(b=>b.id===id);
   const top=result.rows[0], winner=bandById(top.id), names=ids=>ids.map(id=>bandById(id).name).join(' · ');
   const tied=result.rows.filter(x=>x.rank===1), near=result.nearTop.filter(id=>!tied.some(x=>x.id===id));
@@ -139,7 +143,7 @@ export function resultView(result,model,bands,favorite,ourNotes=false) {
   ${tied.length>1?'<p class="notice">공동 1위 중 '+winner.name+'을 기준으로 아래 상세 설명과 그래프를 표시해요.</p>':''}
   ${result.neutral?'<p class="notice">응답한 성향값이 모두 중립이에요. 아래 순위는 참고용으로 봐 주세요.</p>':''}
   ${near.length?'<p class="notice">최고점과 2점 이내인 '+names(near)+'도 비슷한 수준으로 잘 어울려요.</p>':''}
-  <div class="resultgrid"><section class="panel"><h2>이 밴드를 추천한 이유</h2>${reasons(model,result.profile,winner)}<h4>나의 가치관</h4><p>${valueAnalysis(model,result.profile)}</p></section>
+  <div class="resultgrid">${reasonPanel(model,result.profile,winner,reasonData)}
   <section class="panel"><h2>${ourNotes?'세 가지 관점에서 바라본 나':'영역별 1위'}</h2>${areaView(result,bandById,ourNotes)}</section></div>
   <section class="panel"><h2>${ourNotes?'나와 비슷한 밴드':'종합 추천 TOP 3'}</h2>
     ${rankList(result.rows.filter(r=>r.rank<=3),result.rows,bandById,ourNotes)}

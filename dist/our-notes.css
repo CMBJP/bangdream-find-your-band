@@ -209,6 +209,11 @@
     overflow-wrap:anywhere;
   }
   .panel h2 {line-height:1.2}
+  .resultgrid .panel.reason-section {
+    --reason-user:#9de2e7;
+    --reason-artist:#a39cea;
+    padding:min(var(--inset),24px);
+  }
   .panel p,.ranknum,.ranks small,.fine,.axishead small,.endpoints,#modal p {color:var(--muted)}
   .panel p {margin:16px 0}
   .panel p small {display:block;line-height:19px}

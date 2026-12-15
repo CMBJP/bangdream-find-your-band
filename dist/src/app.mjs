@@ -4,6 +4,7 @@ import {playReveal} from './reveal.mjs';
 import {recommend} from './scoring.mjs';
 import {opening,tag,icon} from './opening.mjs';
 import {resultView,favoriteBlock,downloadCard} from './result.mjs';
+import {loadReasonData} from './reasons.mjs';
 import {officialUrl,stageScene,sceneFor} from './stage.mjs';
 const main=document.querySelector('#app'), modal=document.querySelector('#modal');
 const bipolar=['A에 매우 가까움','A에 조금 가까움','어느 한쪽에 치우치지 않음','B에 조금 가까움','B에 매우 가까움'];
@@ -34,7 +35,7 @@ function answerScale(isMusic,answer) {
 }
 
 async function init() {
-  const {model,questions,bands}=await loadData();
+  const [{model,questions,bands},reasonData]=await Promise.all([loadData(),loadReasonData()]);
   let session=loadSession(model,questions,bands), page=session?.page||'home', result, storageFailed=false, toastTimer;
   const fresh=()=>({version:revision(model),index:0,answers:{},page:'quiz',favorite:''});
   function notify(message) {
@@ -80,7 +81,7 @@ async function init() {
     if(page==='quiz')main.innerHTML=quiz();
     if(page==='result') {
       result=recommend(session.answers,questions,bands,model);
-      main.innerHTML=resultView(result,model,bands,session.favorite,isOurNotes());
+      main.innerHTML=resultView(result,model,bands,session.favorite,isOurNotes(),reasonData);
     }
   }
   function start(){session=fresh();result=null;go('quiz');}

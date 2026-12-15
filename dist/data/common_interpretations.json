@@ -85,11 +85,11 @@
     "difference": {
       "user_higher": {
         "title": "{axisLabel}",
-        "description": "당신은 ‘{axisLabel}’이라는 음악적 특징을 더 선호하지만, {bandName}의 음악에서는 해당 특징이 상대적으로 덜 두드러져요."
+        "description": "‘{axisLabel}’에 대한 당신의 선호도에 비해 {bandName}의 음악에서는 이 특징이 덜 두드러져요."
       },
       "band_higher": {
         "title": "{axisLabel}",
-        "description": "{bandName}의 음악에서는 ‘{axisLabel}’이라는 특징이 두드러지지만, 당신의 선호도는 그보다 낮은 편이에요."
+        "description": "‘{axisLabel}’에 대한 당신의 선호도에 비해 {bandName}의 음악에서는 이 특징이 더 두드러져요."
       }
     }
   },
