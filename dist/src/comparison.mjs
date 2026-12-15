@@ -29,11 +29,12 @@ function series(scores,kind) {
     }).join('');
     shape=edges?`<path d="${edges}" fill="none"/>`:'';
   }
-  const markers=points.map(p=>{
+  const markers=points.map((p,index)=>{
     if(!p)return '';
     const [x,y]=p;
-    return kind==='user'?`<circle cx="${x}" cy="${y}" r="4.3"/>`:
-      `<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="1"/>`;
+    const motion=`style="--axis-index:${index};--from-x:${260-x}px;--from-y:${190-y}px"`;
+    return kind==='user'?`<circle cx="${x}" cy="${y}" r="4.3" ${motion}/>`:
+      `<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="1" ${motion}/>`;
   }).join('');
   return `<g class="radar-${kind}">${kind==='band'?`<g class="radar-outline">${shape}</g>`:''}
     <g class="radar-shape">${shape}</g><g class="radar-markers">${markers}</g></g>`;

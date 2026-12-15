@@ -476,6 +476,81 @@ legend {
 .result,#debug {
   padding-block:40px 55px;
 }
+.result {
+  /* Durations and delays read by result-motion.mjs use milliseconds. */
+  --motion-count:800ms;
+  --motion-score-delay:350ms;
+  --motion-stagger:100ms;
+  --motion-row-gap:70ms;
+  --motion-rise:420ms;
+  --motion-distance:12px;
+  --motion-item-distance:8px;
+  --motion-ease:cubic-bezier(.2,.7,.25,1);
+  --motion-banner:540ms;
+  --motion-banner-scale:.985;
+  --motion-logo-delay:140ms;
+  --motion-info-delay:230ms;
+  --motion-marker:480ms;
+  --motion-axis-gap:45ms;
+  --motion-control:180ms;
+  --motion-fold:260ms;
+}
+.result [data-final-score] {text-align:right}
+.result .rank-content {min-height:0;overflow:hidden}
+@media (prefers-reduced-motion:no-preference) {
+  .result-enter .winner-banner {
+    animation:result-banner var(--motion-banner) var(--motion-ease) backwards;
+  }
+  .result-enter .winner-logo {
+    animation:result-rise var(--motion-rise) var(--motion-ease) var(--motion-logo-delay) backwards;
+  }
+  .result-enter .winner {
+    animation:result-rise var(--motion-rise) var(--motion-ease) var(--motion-info-delay) backwards;
+  }
+  .result-enter > .winner {animation-delay:0ms}
+  .result .result-rise {
+    animation:result-rise var(--motion-rise) var(--motion-ease) var(--rise-delay,0ms) backwards;
+  }
+  .result :is(.area,.ranks li,#favorite-info) {--motion-distance:var(--motion-item-distance)}
+  .result .radar-enter .radar-markers > * {
+    animation:result-point var(--motion-marker) var(--motion-ease) backwards;
+    animation-delay:calc(var(--axis-index) * var(--motion-axis-gap));
+  }
+  .result .radar-enter :is(.radar-shape,.radar-outline) {
+    animation:result-shape var(--motion-rise) ease-out calc(var(--motion-marker) * .55) backwards;
+  }
+  .result #allranks::details-content {
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows var(--motion-fold) var(--motion-ease),content-visibility var(--motion-fold) allow-discrete;
+  }
+  .result #allranks[open]::details-content {grid-template-rows:1fr}
+  .result :is(button,.official,select,summary) {
+    transition:translate var(--motion-control) ease,scale var(--motion-control) ease,
+      color var(--motion-control) ease,border-color var(--motion-control) ease,
+      background-color var(--motion-control) ease,text-underline-offset var(--motion-control) ease;
+  }
+  .result .official {text-underline-offset:4px}
+  .result :is(button:enabled,.official):active {scale:.98}
+  .result #favorite:focus-visible {border-color:var(--match-accent,var(--lime))}
+  @media (hover:hover) {
+    .result :is(.actions button:enabled,.official):hover {translate:0 -2px}
+    .result .official:hover {text-underline-offset:6px}
+    .result #favorite:hover {border-color:var(--match-accent,var(--lime))}
+  }
+}
+@keyframes result-banner {
+  from {opacity:0;scale:var(--motion-banner-scale)}
+}
+@keyframes result-rise {
+  from {opacity:0;translate:0 var(--motion-distance)}
+}
+@keyframes result-point {
+  from {opacity:0;translate:var(--from-x) var(--from-y)}
+}
+@keyframes result-shape {
+  from {opacity:0}
+}
 .result>.stage {
   color:var(--theme);
 }
@@ -1289,7 +1364,7 @@ textarea {
   }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .qpanel,.result>.winner {
+  .qpanel {
     animation:appear .15s ease-out;
   }
   @keyframes appear {

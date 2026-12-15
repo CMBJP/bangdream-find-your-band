@@ -24,7 +24,7 @@ function reasonItem({type,group,title,description,axisLabel,axisId,gap,bandName,
     <p class="reason-description">${escapeText(description)}</p>
     <details>
       <summary>분석 근거 <span class="expand-label">펼치기</span><span class="collapse-label">접기</span>${icon('chevron',14)}<span class="visually-hidden"> · ${escapeText(axisLabel)}</span></summary>
-      <div class="reason-content"><div class="reason-evidence">
+      <div class="reason-content"><div class="reason-evidence" role="group" aria-label="분석 지표 · ${axisId}">
         <div class="reason-metric"><span>${escapeText(axisLabel)}</span><span>차이 ${gap}점</span></div>
         <div class="reason-bars">${reasonBar('나',userScore,'user')}${reasonBar(bandName,bandScore,'artist')}</div>
       </div></div>
@@ -34,7 +34,7 @@ function reasonItem({type,group,title,description,axisLabel,axisId,gap,bandName,
 function reasonPanel(model,profile,band,data) {
   const reasons=buildReasons(model,profile,band,data);
   const empty=data?.common?.fallback?.insufficient_data?.description;
-  return `<section class="panel reason-section" style="--reason-band:${reveals[band.id].mainColor}">
+  return `<section class="panel reason-section" data-result-panel="reasons" style="--reason-band:${reveals[band.id].mainColor}">
     <h2>이 밴드를 추천한 이유</h2>
     ${reasons.length?reasons.map(reasonItem).join(''):`<p>${escapeText(empty||'추천 이유를 표시할 수 없어요.')}</p>`}
   </section>`;
@@ -130,14 +130,14 @@ export function resultView(result,model,bands,favorite,ourNotes=false,reasonData
   ${result.neutral?'<p class="notice">응답한 성향값이 모두 중립이에요. 아래 순위는 참고용으로 봐 주세요.</p>':''}
   ${near.length?'<p class="notice">최고점과 2점 이내인 '+names(near)+'도 비슷한 수준으로 잘 어울려요.</p>':''}
   <div class="resultgrid">${reasonPanel(model,result.profile,winner,reasonData)}
-  <section class="panel"><h2>${ourNotes?'세 가지 관점에서 바라본 나':'영역별 1위'}</h2>${areaView(result,bandById,ourNotes)}</section></div>
-  <section class="panel"><h2>${ourNotes?'나와 비슷한 밴드':'종합 추천 TOP 3'}</h2>
+  <section class="panel" data-result-panel="areas"><h2>${ourNotes?'세 가지 관점에서 바라본 나':'영역별 1위'}</h2>${areaView(result,bandById,ourNotes)}</section></div>
+  <section class="panel" data-result-panel="ranks"><h2>${ourNotes?'나와 비슷한 밴드':'종합 추천 TOP 3'}</h2>
     ${rankList(result.rows.filter(r=>r.rank<=3),result.rows,bandById,ourNotes)}
-    <details id="allranks"><summary>12개 밴드 전체 순위</summary>${rankList(result.rows,result.rows,bandById,ourNotes)}</details>
+    <details id="allranks"><summary>12개 밴드 전체 순위</summary><div class="rank-content">${rankList(result.rows,result.rows,bandById,ourNotes)}</div></details>
   </section>
-  <section class="panel"><h2>나와 추천 밴드의 성향 비교</h2><p>나의 성향과 추천 밴드의 특징을 비교해 보세요.</p>
+  <section class="panel" data-result-panel="comparison"><h2>나와 추천 밴드의 성향 비교</h2><p>나의 성향과 추천 밴드의 특징을 비교해 보세요.</p>
     ${comparisonChart(model,result.profile,winner,'recommended')}
   </section>
-  <section class="panel after"><h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
+  <section class="panel after" data-result-panel="favorite"><h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
   <section class="actions"><button class="primary" data-action="copy">결과 공유</button><button class="primary" data-action="card">결과 카드 저장</button><button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button></section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
 }

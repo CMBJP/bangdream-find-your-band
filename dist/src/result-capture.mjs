@@ -1,3 +1,5 @@
+import {finishScores} from './result-motion.mjs';
+
 // SVG images cannot load external assets. Reuse the decoded pixels and transparency.
 function embedImages(copy,originals) {
   const sources=new Map();
@@ -26,6 +28,7 @@ function captureCSS(rule) {
 
 function snapshot(result,originals) {
   const copy=result.cloneNode(true);
+  finishScores(copy);
   copy.querySelector(':scope > .actions')?.remove();
   // Hidden rankings and graphs shouldn't load or inflate the snapshot.
   for(const details of copy.querySelectorAll('details:not([open])')) {

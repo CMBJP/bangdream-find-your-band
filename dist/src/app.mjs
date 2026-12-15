@@ -5,6 +5,7 @@ import {recommend} from './scoring.mjs';
 import {opening,tag,icon} from './opening.mjs';
 import {resultView,favoriteBlock} from './result.mjs';
 import {downloadResult} from './result-capture.mjs';
+import {mountResultMotion} from './result-motion.mjs';
 import {loadReasonData} from './reasons.mjs';
 import {bindComparisons} from './comparison.mjs';
 import {stageScene,sceneFor} from './stage.mjs';
@@ -54,7 +55,7 @@ async function init() {
     try {localStorage.setItem(storageKey(model),JSON.stringify(session));}
     catch {if(!storageFailed){storageFailed=true;notify('이 브라우저에서는 진행 상황을 저장할 수 없어요.');}}
   }
-  let cueTimer;
+  let cueTimer,resultMotion;
   function go(p) {
     clearTimeout(cueTimer);
     page=p;if(session){session.page=p;save();}render();main.focus({preventScroll:true});window.scrollTo(0,0);
@@ -82,12 +83,16 @@ async function init() {
     ${count===24&&i<23?'<button class="textbutton" data-action="finish">수정한 답변으로 결과 보기</button>':''}</div></section>`;
   }
   function render() {
+    const seen=resultMotion?.seen;
+    resultMotion?.dispose();
+    resultMotion=null;
     document.querySelector('header a[href="#opening"][data-action="home"]:not(.brand)')?.classList.toggle('on',page==='home');
     if(page==='home')main.innerHTML=opening(bands,session,isOurNotes());
     if(page==='quiz')main.innerHTML=quiz();
     if(page==='result') {
       result=recommend(session.answers,questions,bands,model);
       main.innerHTML=resultView(result,model,bands,session.favorite,isOurNotes(),reasonData);
+      resultMotion=mountResultMotion(main.querySelector('.result'),seen);
     }
   }
   function start(){session=fresh();result=null;go('quiz');}
@@ -123,6 +128,7 @@ async function init() {
       session.favorite=e.target.value;save();
       const info=main.querySelector('#favorite-info');
       preservePanelState(info,()=>{info.innerHTML=favoriteBlock(bands,result,model,session.favorite);});
+      resultMotion?.favoriteChanged?.();
     }
   });
   document.addEventListener('click',async e=>{
