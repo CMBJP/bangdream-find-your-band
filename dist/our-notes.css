@@ -278,9 +278,36 @@
   .winner p {margin:6px 0;text-wrap:pretty}
   .official {display:inline-block;color:#adf1fa;text-decoration:underline;text-underline-offset:4px;margin-bottom:9px}
   .bigscore span,.bigscore small,.area small {color:var(--muted)}
-  .area {grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border:0;line-height:1.35}
-  .area .weight {font:inherit;color:inherit;white-space:nowrap}
-  .area>span {font-size:15px}
+  .area,.ranks {--logo-height:30px}
+  .result-logo {
+    display:block;
+    width:auto;
+    max-width:100%;
+    min-width:0;
+    height:var(--logo-height);
+    object-fit:contain;
+    object-position:left center;
+    border-radius:0;
+  }
+  .result-logo[data-logo="hello-happy-world"] {height:calc(var(--logo-height) * 1.15)}
+  .result-logo:is([data-logo="millsage"],[data-logo="ave-mujica"],[data-logo="raise-a-suilen"]) {
+    filter:drop-shadow(0 0 1px white) drop-shadow(0 0 2px #ffffff80);
+  }
+  .area {
+    grid-template-columns:minmax(0,1fr);
+    gap:3px;
+    padding:10px 0;
+    border:0;
+    line-height:1.35;
+  }
+  .area-logos {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px;
+    min-height:var(--logo-height);
+  }
+  .area-logos img {flex:none}
   .area > small:first-child {
     font-size:12px;
     font-weight:700;
@@ -289,17 +316,49 @@
     font-size:12px;
     font-weight:300;
     opacity: 0.6;
+    word-break:keep-all;
+    text-wrap:balance;
   }
-  .resultgrid p strong,.area>span,.ranks em,.panel summary,.panel h4,.after .stage {
+  .resultgrid p strong,.panel summary,.panel h4,.after .stage {
     color:var(--match-accent);
   }
   .notice {
     background:color-mix(in srgb,var(--theme) 14%,#232c46);
     border-left-color:var(--match-accent);
   }
-  .ranks em,.ranknum {white-space:nowrap}
-  .ranks li {line-height:20px}
+  .ranks {display:grid;gap:10px;padding:10px 0 15px}
+  .ranks li {
+    --rank-ink:color-mix(in srgb,var(--rank-color) 65%,white);
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:5px 10px;
+    padding:0;
+    border:0;
+    line-height:20px;
+  }
+  .ranknum {min-width:0;padding-left:2px}
+  .ranks em,.ranknum {color:var(--rank-ink);white-space:nowrap}
+  .rank-track {
+    grid-column:1/-1;
+    height:5px;
+    border-radius:5px;
+    background:#393b3d;
+  }
+  .rank-track::before {
+    content:"";
+    display:block;
+    width:var(--match-percent);
+    height:100%;
+    border-radius:inherit;
+    background:var(--rank-color);
+  }
+  @supports (color:oklch(from red l c h)) {
+    /* Keep each hue while lifting dark numerals against the tinted panels. */
+    .ranks li {--rank-ink:oklch(from var(--rank-color) max(l,.74) min(c,.16) h)}
+    .rank-track::before {background:oklch(from var(--rank-color) max(l,.54) c h)}
+  }
   .panel summary {padding:15px 0 10px;border-bottom:1px solid var(--line)}
+  #allranks summary {border-bottom:0}
   .axishead {line-height:20px}
   .endpoints {line-height:17px}
   .rail {
@@ -374,11 +433,9 @@
     .actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
     .actions button {padding-inline:6px;font-size:14px}
     .after select {width:100%}
-    .ranks strong {font-size:14px}
+    .area,.ranks {--logo-height:27px}
+    .ranks li {gap:6px 8px}
     .ranks em {font-size:16px}
-    .area {display:flex;flex-wrap:wrap;gap:6px}
-    .area small {width:100%}
-    .area>span {margin-left:auto}
     footer {padding:18px 0 24px}
   }
   @media(max-width:650px) {

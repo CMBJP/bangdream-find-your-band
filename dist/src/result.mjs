@@ -37,8 +37,23 @@ function valueAnalysis(model,profile) {
 function graph(model,profiles) {
   return `<div class="legend">${profiles.map((p,i)=>`<span class="key k${i}">${p.label}</span>`).join('')}</div>`+Object.entries(groups).map(([g,name])=>`<h4>${name}</h4>${model.axes.filter(a=>a.group===g).map(a=>`<div class="axis"><div class="axishead"><b>${a.label}</b><small>${profiles.map(p=>value(p.profile,a)??'판단 불가').join(' / ')}</small></div><div class="rail" aria-hidden="true">${profiles.map((p,i)=>value(p.profile,a)===null?'':`<i class="dot d${i}" style="left:${(value(p.profile,a)-1)*25}%"></i>`).join('')}</div><div class="endpoints"><span>${a.low}</span><span>${a.high}</span></div></div>`).join('')}`).join('');
 }
-function rankList(rows,all,bands) {
-  return `<ol class="ranks">${rows.map(r=>{const b=bands.find(b=>b.id===r.id);const tie=all.filter(x=>x.rank===r.rank).length>1;return `<li><b class="ranknum">${tie?'공동 ':''}${pad(r.rank)}</b><strong>${b.name}</strong><em>${score(r.score)}<small>점</small></em></li>`;}).join('')}</ol>`;
+function resultLogo(band) {
+  return `<img class="result-logo" data-logo="${band.id}" src="${reveals[band.id].logo}" alt="${band.name}">`;
+}
+
+function rankList(rows,all,bandById,ourNotes) {
+  return `<ol class="ranks">${rows.map(r=>{
+    const band=bandById(r.id);
+    const tie=all.some(other=>other.id!==r.id&&other.rank===r.rank);
+    const rank=`<b class="ranknum">${tie?'공동 ':''}${pad(r.rank)}</b>`;
+    const points=score(r.score);
+    const label=`<em>${points}<small>점</small></em>`;
+    if(!ourNotes)return `<li>${rank}<strong>${band.name}</strong>${label}</li>`;
+    return `<li style="--rank-color:${reveals[r.id].mainColor}">
+      ${rank}${resultLogo(band)}${label}
+      <div class="rank-track" aria-hidden="true" style="--match-percent:${points}%"></div>
+    </li>`;
+  }).join('')}</ol>`;
 }
 export function favoriteBlock(bands,result,model,id) {
   if (!id) return '';
@@ -52,15 +67,22 @@ const perspectives={
   M:['마음을 울리는 밴드','당신이 좋아하는 음악과 감성을 가장 잘 담아내는 밴드']
 };
 
-function areaView(result,names,ourNotes) {
+function areaView(result,bandById,ourNotes) {
   return Object.entries(groups).map(([g,name])=>{
-    const ids=result.areaWinners[g];
-    const weight=name+' · '+Number((result.effectiveWeights[g]*100).toFixed(1))+'%';
+    const winners=result.areaWinners[g].map(bandById);
+    if(!ourNotes) {
+      const weight=name+' · '+Number((result.effectiveWeights[g]*100).toFixed(1))+'%';
+      const names=winners.map(band=>band.name).join(' · ');
+      return `<div class="area"><small>${weight}</small><b>${winners.length>1?'공동 1위 · ':''}${names||'판단 보류'}</b></div>`;
+    }
     const [heading,description]=perspectives[g];
     return `<div class="area">
-      <small>${ourNotes?heading:weight}</small>
-      <b>${ids.length>1?'공동 1위 · ':''}${names(ids)||'판단 보류'}</b>
-      ${ourNotes?`<small>${description}</small>`:''}
+      <small>${heading}</small>
+      <div class="area-logos">
+        ${winners.length>1?'<span class="visually-hidden">공동 1위</span>':''}
+        ${winners.length?winners.map(resultLogo).join(''):'<b>판단 보류</b>'}
+      </div>
+      <small>${description}</small>
     </div>`;
   }).join('');
 }
@@ -100,7 +122,8 @@ function winnerView(winner,tied,bandNames,points,ourNotes) {
 }
 
 export function resultView(result,model,bands,favorite,ourNotes=false) {
-  const top=result.rows[0], winner=bands.find(b=>b.id===top.id), names=ids=>ids.map(id=>bands.find(b=>b.id===id).name).join(' · ');
+  const bandById=id=>bands.find(b=>b.id===id);
+  const top=result.rows[0], winner=bandById(top.id), names=ids=>ids.map(id=>bandById(id).name).join(' · ');
   const tied=result.rows.filter(x=>x.rank===1), near=result.nearTop.filter(id=>!tied.some(x=>x.id===id));
   const bandNames=names(tied.map(r=>r.id));
   return `<div class="result" style="--theme:${winner.theme.color}">
@@ -109,8 +132,11 @@ export function resultView(result,model,bands,favorite,ourNotes=false) {
   ${result.neutral?'<p class="notice">응답한 성향값이 모두 중립이에요. 아래 순위는 참고용으로 봐 주세요.</p>':''}
   ${near.length?'<p class="notice">최고점과 2점 이내인 '+names(near)+'도 비슷한 수준으로 잘 어울려요.</p>':''}
   <div class="resultgrid"><section class="panel"><h2>이 밴드를 추천한 이유</h2>${reasons(model,result.profile,winner)}<h4>나의 가치관</h4><p>${valueAnalysis(model,result.profile)}</p></section>
-  <section class="panel"><h2>${ourNotes?'세 가지 관점에서 바라본 나':'영역별 1위'}</h2>${areaView(result,names,ourNotes)}</section></div>
-  <section class="panel"><h2>종합 추천 TOP 3</h2>${rankList(result.rows.filter(r=>r.rank<=3),result.rows,bands)}<details id="allranks"><summary>12개 밴드 전체 순위</summary>${rankList(result.rows,result.rows,bands)}</details></section>
+  <section class="panel"><h2>${ourNotes?'세 가지 관점에서 바라본 나':'영역별 1위'}</h2>${areaView(result,bandById,ourNotes)}</section></div>
+  <section class="panel"><h2>${ourNotes?'나와 비슷한 밴드':'종합 추천 TOP 3'}</h2>
+    ${rankList(result.rows.filter(r=>r.rank<=3),result.rows,bandById,ourNotes)}
+    <details id="allranks"><summary>12개 밴드 전체 순위</summary>${rankList(result.rows,result.rows,bandById,ourNotes)}</details>
+  </section>
   <section class="panel"><h2>나와 추천 밴드의 성향 비교</h2><p>점은 1~5 척도에서의 위치예요. ‘판단 불가’인 항목은 내 점을 생략해요.</p>${graph(model,[{label:'나',profile:result.profile},{label:winner.name,profile:winner.profile}])}</section>
   <section class="panel after">${tag('AFTER LIVE','MY FAVORITE')}<h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
   <section class="actions"><button class="primary" data-action="copy">결과 요약 복사</button><button class="secondary" data-action="card">결과 카드 저장</button><button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button></section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
