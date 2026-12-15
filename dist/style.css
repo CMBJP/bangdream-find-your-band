@@ -1031,6 +1031,20 @@ select,textarea {
 .actions {
   margin:20px 0;
 }
+.actions .fine {
+  margin:0;
+  flex-basis:100%;
+  grid-column:1/-1;
+  word-break:keep-all;
+  text-wrap:balance;
+}
+.actions [data-action="try-test"] {grid-column:1/-1}
+@media (min-width:751px) and (max-width:900px) {
+  .actions:has([data-action="edit"]) {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
 .cover {
   width:110px;
 }
@@ -1385,6 +1399,91 @@ textarea {
     }
   }
 }
+/* Opening motion. The lineup scheduler in opening.mjs reads delays in ms. */
+@property --tile-mix {
+  syntax:"<percentage>";
+  inherits:false;
+  initial-value:18%;
+}
+body[data-opening],:root:not([data-share-band]) body:has(> #app > p:only-child) {
+  --opening-ease:cubic-bezier(.2,.7,.25,1);
+  --opening-header:400ms;
+  --opening-banner:580ms;
+  --opening-zoom:1320ms;
+  --opening-scale:1.05;
+  --opening-copy:560ms;
+  --opening-label-delay:120ms;
+  --opening-copy-gap:150ms;
+  --opening-distance:12px;
+  --opening-short-distance:8px;
+  --opening-lineup-delay:380ms;
+  --opening-card-gap:55ms;
+  --opening-card:420ms;
+  --opening-return:320ms;
+  --opening-control:180ms;
+  --opening-press:.975;
+  --opening-lift:-2px;
+  --opening-arrow:3px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* Start on first paint while the opening data loads. Keep the same animation
+     on the mounted page so the already visible header never fades out again. */
+  :root:not([data-share-band]) body:has(> #app > p:only-child) > header,
+  body[data-opening="intro"] > header {
+    animation:opening-fade var(--opening-header) var(--opening-ease) backwards;
+  }
+  body[data-opening="intro"] .hero {
+    animation:opening-fade var(--opening-banner) var(--opening-ease) backwards;
+  }
+  body[data-opening="intro"] .hero::before {
+    animation:opening-zoom var(--opening-zoom) var(--opening-ease) backwards;
+  }
+  body[data-opening="intro"] .hero-copy > * {
+    animation:opening-rise var(--opening-copy) var(--opening-ease) backwards;
+    animation-delay:calc(var(--opening-label-delay) + var(--copy-order,0) * var(--opening-copy-gap));
+  }
+  .hero-copy h1 {--copy-order:1}
+  .hero-copy :is(.intro,.sub) {--copy-order:2}
+  .hero-copy .cta {--copy-order:3}
+  body[data-opening="return"] .hero {
+    --opening-distance:var(--opening-short-distance);
+    animation:opening-rise var(--opening-return) var(--opening-ease) backwards;
+  }
+  body[data-opening] .lineup-enter {
+    --opening-distance:var(--opening-short-distance);
+    animation:opening-rise var(--opening-card) var(--opening-ease) var(--opening-delay) backwards;
+  }
+  body[data-opening] :is(.navwrap a,.navwrap button,.cta button,.bandtile) {
+    transition-property:transform,scale,filter,color,border-color,--tile-mix;
+    transition-duration:var(--opening-control);
+    transition-timing-function:var(--opening-ease);
+  }
+  body[data-opening] .themes img {
+    transition:opacity var(--opening-control),box-shadow var(--opening-control);
+  }
+  body[data-opening] .bandtile svg {
+    transition:translate var(--opening-control) var(--opening-ease);
+  }
+  body[data-opening] :is(.navwrap a,.navwrap button,.cta button,.bandtile):active {
+    scale:var(--opening-press);
+  }
+  /* Focused controls remain visible even during the stagger delay. */
+  body[data-opening] :is(header,.hero,.cta,.bandtile):focus-within {opacity:1!important}
+  @media (hover:hover) and (pointer:fine) {
+    body[data-opening] :is(.navwrap a,.navwrap button,.cta button):hover {
+      filter:brightness(1.05);
+    }
+    body[data-opening] .bandtile:hover {
+      transform:translateY(var(--opening-lift));
+      border-color:var(--band);
+    }
+    body[data-opening] .bandtile:hover svg {translate:var(--opening-arrow) 0}
+  }
+}
+@keyframes opening-fade {from {opacity:0}}
+@keyframes opening-zoom {from {scale:var(--opening-scale)}}
+@keyframes opening-rise {from {opacity:0;translate:0 var(--opening-distance)}}
+
 /* Theme controls and structure shared by both presentations. */
 .navwrap .themes {
   display:flex;

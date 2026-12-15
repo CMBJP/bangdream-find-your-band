@@ -2,9 +2,10 @@ import {loadData,storageKey,revision,loadSession,pad,score,copyText} from './sha
 import {revealFor,reveals} from './reveal-config.mjs';
 import {playReveal} from './reveal.mjs';
 import {recommend} from './scoring.mjs';
-import {opening,tag,icon} from './opening.mjs';
+import {opening,mountOpeningMotion,scrollToLineup,tag,icon} from './opening.mjs';
 import {resultView,favoriteBlock} from './result.mjs';
 import {downloadResult} from './result-capture.mjs';
+import {resultLink,readSharedResult} from './share.mjs';
 import {mountResultMotion} from './result-motion.mjs';
 import {loadReasonData} from './reasons.mjs';
 import {bindComparisons} from './comparison.mjs';
@@ -45,26 +46,57 @@ function answerScale(isMusic,answer) {
 
 async function init() {
   const [{model,questions,bands},reasonData]=await Promise.all([loadData(),loadReasonData()]);
-  let session=loadSession(model,questions,bands), page=session?.page||'home', result, storageFailed=false, toastTimer;
+  const sharedBand=document.documentElement.dataset.shareBand;
+  const sessionFromLink=()=>readSharedResult(location.hash.slice(1),sharedBand,model,questions,bands);
+  let session=sharedBand?sessionFromLink():loadSession(model,questions,bands);
+  let page=sharedBand?'result':session?.page||'home', result, storageFailed=false, toastTimer;
   const fresh=()=>({version:revision(model),index:0,answers:{},page:'quiz',favorite:''});
   function notify(message) {
     const el=document.querySelector('#toast');el.textContent=message;el.classList.add('visible');
     clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3000);
   }
   function save() {
-    if(!session)return;
+    if(sharedBand||!session)return;
     try {localStorage.setItem(storageKey(model),JSON.stringify(session));}
     catch {if(!storageFailed){storageFailed=true;notify('이 브라우저에서는 진행 상황을 저장할 수 없어요.');}}
   }
-  let cueTimer,resultMotion;
+  const seenLineup=new Set();
+  let cueTimer,resultMotion,disposeOpening;
   function go(p) {
     clearTimeout(cueTimer);
-    page=p;if(session){session.page=p;save();}render();main.focus({preventScroll:true});window.scrollTo(0,0);
+    page=p;
+    if(session){session.page=p;save();}
+    // Measure the lineup from the top even when returning from a long result.
+    if(p==='home')window.scrollTo(0,0);
+    render('return');
+    main.focus({preventScroll:true});
+    if(p!=='home')window.scrollTo(0,0);
   }
   function dialog(html,showThemeChoice=false) {
     modal.querySelector('[data-theme-choice]').hidden=!showThemeChoice||!usesNotesLayout();
     document.querySelector('#modalbody').innerHTML=html;
     if(!modal.open)modal.showModal();
+  }
+  async function shareResult(native) {
+    let url;
+    try {url=resultLink(session,result.rows[0].id,model,questions);}
+    catch {notify('이 결과의 공유 링크를 만들 수 없어요.');return;}
+    if(native&&navigator.share) {
+      const data={title:result.rows[0].name+' · Find Your Band',url};
+      try {
+        if(!navigator.canShare||navigator.canShare(data)) {
+          await navigator.share(data);
+          return;
+        }
+      } catch(error) {
+        if(error.name==='AbortError')return;
+      }
+    }
+    if(await copyText(url))return notify('결과 링크를 복사했어요.');
+    dialog('<h2>결과 링크</h2><p>아래 링크를 선택해 복사해 주세요.</p><textarea aria-label="결과 링크" readonly></textarea>');
+    const field=modal.querySelector('textarea');
+    field.value=url;
+    field.select();
   }
   const preservePanelState=bindComparisons(main,model,bands,()=>result.profile);
   for(const button of themeButtons)button.addEventListener('click',()=>{
@@ -87,16 +119,25 @@ async function init() {
     <div class="qnav"><button class="secondary" data-action="prev">${icon('back',17)} ${i?'이전':'오프닝'}</button><button class="primary" data-action="next" ${Object.hasOwn(session.answers,q.id)?'':'disabled'}>${i===23?'결과 보기':'다음 문항'} ${icon('arrow',17)}</button></div>
     ${count===24&&i<23?'<button class="textbutton" data-action="finish">수정한 답변으로 결과 보기</button>':''}</div></section>`;
   }
-  function render() {
+  function render(entry='idle') {
+    disposeOpening?.();
+    disposeOpening=null;
     const seen=resultMotion?.seen;
     resultMotion?.dispose();
     resultMotion=null;
     document.querySelector('header a[href="#opening"][data-action="home"]:not(.brand)')?.classList.toggle('on',page==='home');
-    if(page==='home')main.innerHTML=opening(bands,session,usesNotesLayout());
+    if(page==='home') {
+      main.innerHTML=opening(bands,session,usesNotesLayout());
+      disposeOpening=mountOpeningMotion(main,entry,seenLineup);
+    }
     if(page==='quiz')main.innerHTML=quiz();
     if(page==='result') {
-      result=recommend(session.answers,questions,bands,model);
-      main.innerHTML=resultView(result,model,bands,session.favorite,usesNotesLayout(),reasonData);
+      result=session&&recommend(session.answers,questions,bands,model);
+      if(sharedBand&&result?.rows[0].id!==sharedBand) {
+        main.innerHTML='<section class="panel"><h1>공유 결과를 열 수 없어요</h1><p>링크가 잘렸거나 지원하지 않는 검사 버전이에요. # 뒤의 코드까지 포함된 링크를 확인해 주세요.</p><button class="primary" data-action="try-test">나도 검사하기</button></section>';
+        return;
+      }
+      main.innerHTML=resultView(result,model,bands,session.favorite,usesNotesLayout(),reasonData,!!sharedBand);
       resultMotion=mountResultMotion(main.querySelector('.result'),seen);
     }
   }
@@ -130,7 +171,9 @@ async function init() {
       document.querySelector('progress').value=count;document.querySelector('.quizhead span').textContent=count+' / 24 응답';
       document.querySelector('[data-action=next]').disabled=false;save();
     }else if(e.target.id==='favorite'&&page==='result'){
-      session.favorite=e.target.value;save();
+      session.favorite=e.target.value;
+      if(sharedBand)history.replaceState(null,'',resultLink(session,sharedBand,model,questions));
+      else save();
       const info=main.querySelector('#favorite-info');
       preservePanelState(info,()=>{info.innerHTML=favoriteBlock(bands,result,model,session.favorite);});
       resultMotion?.favoriteChanged?.();
@@ -149,9 +192,17 @@ async function init() {
       return;
     }
     switch(action){
-      case 'home':go('home');break;
-      case 'lineup':go('home');document.querySelector('#lineup').scrollIntoView();break;
-      case 'guide':dialog('<h2>테스트 안내</h2><p>24문항에 약 4~6분이 걸려요. 평소의 나와 가장 가까운 답을 골라 주세요.</p><p>가치관 12문항(50%), 소속 적합성 6문항(30%), 음악 취향 6문항(20%)을 바탕으로 12개 밴드를 비교해요.</p><p>음악에서 ‘잘 모르겠다’를 고르면 해당 항목은 계산에서 빠져요. 최애 밴드는 결과를 본 뒤 비교할 수 있어요.</p><p>진행 상황은 이 브라우저에 저장돼요. 답변은 외부로 전송되지 않아요.</p>',true);break;
+      case 'try-test':location.assign(new URL('../#start',import.meta.url));break;
+      case 'home':
+      case 'lineup':
+        if(sharedBand)location.assign(new URL(action==='home'?'../#opening':'../#lineup',import.meta.url));
+        else {
+          if(page!=='home')go('home');
+          else if(action==='home')window.scrollTo(0,0);
+          if(action==='lineup')scrollToLineup();
+        }
+        break;
+      case 'guide':dialog('<h2>테스트 안내</h2><p>24문항에 약 4~6분이 걸려요. 평소의 나와 가장 가까운 답을 골라 주세요.</p><p>가치관 12문항(50%), 소속 적합성 6문항(30%), 음악 취향 6문항(20%)을 바탕으로 12개 밴드를 비교해요.</p><p>음악에서 ‘잘 모르겠다’를 고르면 해당 항목은 계산에서 빠져요. 최애 밴드는 결과를 본 뒤 비교할 수 있어요.</p><p>진행 상황은 이 브라우저에 저장돼요. 결과 링크를 공유하면 받은 사람이 내 응답과 최애 밴드를 복원할 수 있어요.</p>',true);break;
       case 'start':start();break;
       case 'restart':dialog('<h2>처음부터 다시 할까요?</h2><p>지금까지의 답변과 최애 선택을 지우고 첫 문항으로 돌아가요.</p><button class="primary" data-action="confirm-restart">다시 시작하기</button>');break;
       case 'confirm-restart':modal.close();start();break;
@@ -162,6 +213,8 @@ async function init() {
       case 'finish':finish();break;
       case 'skip':go('result');break;
       case 'edit':session.index=0;go('quiz');break;
+      case 'link':
+      case 'share':await shareResult(action==='share');break;
       case 'copy':{
         const summary='BanG Dream! — Find Your Band\n'+result.rows.filter(r=>r.rank<=3).map(r=>r.rank+'위 '+r.name+' · '+score(r.score)+'점').join('\n')+'\n비공식 팬메이드 성향 테스트';
         if(await copyText(summary))notify('결과 요약을 복사했어요.');else{dialog('<h2>결과 요약</h2><textarea readonly></textarea>');modal.querySelector('textarea').value=summary;modal.querySelector('textarea').select();}break;
@@ -181,6 +234,23 @@ async function init() {
       }
     }
   });
-  render();
+  if(sharedBand) {
+    // Two links for the same band can differ only in their fragment.
+    window.addEventListener('hashchange',()=>{
+      session=sessionFromLink();
+      render();
+      window.scrollTo(0,0);
+    });
+  } else if(['#start','#opening','#lineup'].includes(location.hash)) {
+    const target=location.hash;
+    history.replaceState(null,'',location.pathname+location.search);
+    if(target==='#start'&&!session)return start();
+    // A returning visitor chooses whether to resume or explicitly restart.
+    page='home';
+    render('return');
+    if(target==='#lineup')scrollToLineup();
+    return;
+  }
+  render('intro');
 }
 init().catch(()=>{main.innerHTML='<h2>테스트 데이터를 열 수 없어요.</h2><p>HTTP 서버나 미리보기 링크에서 열고 새로고침해 주세요.</p>';});

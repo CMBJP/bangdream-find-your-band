@@ -64,7 +64,7 @@
 
   /* Opening illustration fades behind the copy, above it on narrow screens. */
   .hero {background:#fff;box-shadow:var(--lift)}
-  .hero::before {background:var(--art) 60% top/cover no-repeat}
+  .hero::before {background:var(--art) 60% top/cover no-repeat; background-position-x:calc(60% + 10px);}
   .hero::after {
     background:linear-gradient(90deg,#fff 15%,#fff9fdf7 27%,#fff7fbbf 36%,transparent 58%);
   }
@@ -81,9 +81,10 @@
     .hero::after {background:linear-gradient(0deg,#fff 27%,#fffbfe 44%,#fff9fcec 56%,transparent 67%)}
   }
   .bandtile {
+    --tile-mix:14%;
     color:var(--ink);
     border-color:color-mix(in srgb,var(--band) 33%,#e3dfe6);
-    background:linear-gradient(110deg,color-mix(in srgb,var(--band) 14%,white),#fff 74%);
+    background:linear-gradient(110deg,color-mix(in srgb,var(--band) var(--tile-mix),white),#fff 74%);
     box-shadow:var(--lift);
   }
   .bandtile small {color:var(--muted)}
@@ -154,7 +155,7 @@
   @media(hover:hover) {
     .primary:hover:enabled {background:var(--live);filter:brightness(1.06)}
     .navwrap nav [data-action]:hover,.panel summary:hover,.official:hover {color:var(--lime)}
-    .bandtile:hover {background:linear-gradient(110deg,color-mix(in srgb,var(--band) 23%,white),#fff)}
+    .bandtile:hover {--tile-mix:23%}
     .circle-choice input:hover:not(:checked)+span {background:color-mix(in srgb,var(--ring) 18%,white)}
   }
 }

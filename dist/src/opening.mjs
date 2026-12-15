@@ -11,6 +11,63 @@ const bandIcons = {
   'mugendai-mewtype':'yumemita.png', millsage:'millsage.png', 'ikka-dumb-rock':'ikka.png'
 };
 
+export function scrollToLineup() {
+  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('lineup').scrollIntoView({behavior:reduce?'instant':'smooth'});
+}
+
+// Keep the cards visible by default. Only start a finite animation when a card is in view.
+export function mountOpeningMotion(root,entry,seen) {
+  const body=root.ownerDocument.body;
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let observer;
+  function dispose() {
+    observer?.disconnect();
+    reduced?.removeEventListener?.('change',dispose);
+    delete body.dataset.opening;
+  }
+  if(reduced?.matches)return dispose;
+  body.dataset.opening=entry;
+  reduced?.addEventListener?.('change',dispose);
+  if(!window.IntersectionObserver)return dispose;
+  try {
+    const items=[...root.querySelectorAll('.lineup .sectionhead,.bandtile')]
+      .filter(el=>!seen.has(el.dataset.band||'heading'));
+    if(!items.length)return dispose;
+    // Read layout before starting the stagger, then write all visible rows before paint.
+    const bounds=items.map(el=>el.getBoundingClientRect());
+    const css=getComputedStyle(body);
+    const ms=name=>parseFloat(css.getPropertyValue('--opening-'+name))||0;
+    const gap=ms('card-gap');
+    const start=performance.now();
+    let next=start+(entry==='intro'?ms('lineup-delay'):0);
+    function reveal(el,now) {
+      const key=el.dataset.band||'heading';
+      if(seen.has(key))return;
+      seen.add(key);
+      observer.unobserve(el);
+      // Queue only visible items. After a pause, the next row starts immediately.
+      next=Math.max(next,now);
+      el.style.setProperty('--opening-delay',(next-now)+'ms');
+      el.classList.add('lineup-enter');
+      next+=gap;
+    }
+    observer=new IntersectionObserver(entries=>{
+      const now=performance.now();
+      for(const {target,isIntersecting} of entries) {
+        if(isIntersecting&&root.contains(target))reveal(target,now);
+      }
+    });
+    items.forEach((el,i)=>{
+      if(bounds[i].top<innerHeight&&bounds[i].bottom>0)reveal(el,start);
+      else observer.observe(el);
+    });
+  } catch {
+    dispose();
+  }
+  return dispose;
+}
+
 export function opening(bands,session,ourNotes=false) {
   const saved=!!session && Object.keys(session.answers).length>0;
   return `<section class="hero">

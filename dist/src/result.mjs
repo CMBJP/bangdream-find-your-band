@@ -119,7 +119,7 @@ function winnerView(winner,tied,bandNames,points,ourNotes) {
   </section>`;
 }
 
-export function resultView(result,model,bands,favorite,ourNotes=false,reasonData) {
+export function resultView(result,model,bands,favorite,ourNotes=false,reasonData,shared=false) {
   const bandById=id=>bands.find(b=>b.id===id);
   const top=result.rows[0], winner=bandById(top.id), names=ids=>ids.map(id=>bandById(id).name).join(' · ');
   const tied=result.rows.filter(x=>x.rank===1), near=result.nearTop.filter(id=>!tied.some(x=>x.id===id));
@@ -139,5 +139,13 @@ export function resultView(result,model,bands,favorite,ourNotes=false,reasonData
     ${comparisonChart(model,result.profile,winner,'recommended')}
   </section>
   <section class="panel after" data-result-panel="favorite"><h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
-  <section class="actions"><button class="primary" data-action="copy">결과 공유</button><button class="primary" data-action="card">결과 카드 저장</button><button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button></section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
+  <section class="actions" aria-label="결과 공유 및 검사">
+    <button class="primary" data-action="link">결과 링크 복사</button>
+    <button class="primary" data-action="share">결과 공유하기</button>
+    <button class="secondary" data-action="copy">결과 요약 복사</button>
+    <button class="secondary" data-action="card">결과 카드 저장</button>
+    ${shared?'<button class="secondary" data-action="try-test">나도 검사하기</button>':
+      '<button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button>'}
+    <p class="fine">링크를 받은 사람은 24개 문항의 응답과 최애 밴드를 복원할 수 있어요.</p>
+  </section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
 }
