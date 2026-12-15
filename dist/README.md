@@ -16,23 +16,34 @@ Windows에서 Python 런처를 사용하면 `py -m http.server 8000`으로 실�
 
 ## GitHub Pages에 배포
 
-공개 범위를 확인한 뒤 직접 배포할 때 사용하는 절차입니다.
+1. 저장소의 **Settings → Pages → Build and deployment → Source**에서 **GitHub Actions**를 선택하세요. Actions가 제한된 저장소라면 GitHub 공식 액션 실행을 허용하세요.
+2. `.github/workflows/pages.yml`이 포함된 변경을 `main`에 push하거나 병합하면 자동 배포됩니다. 수동 실행은 **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택하세요.
+3. **Actions**의 `build`와 `deploy`가 모두 성공하면 [공개 사이트](https://cmbjp.github.io/bangdream-find-your-band/)를 확인하세요. 배포 환경은 `github-pages`이며 저장소에 별도 토큰을 등록할 필요가 없습니다.
 
-1. `dist/` 안의 정적 파일과 `assets/`, `src/`, `data/`, `share/`를 함께 배포합니다. 파일과 폴더의 이름 및 대소문자를 유지합니다.
-2. 저장소의 Settings → Pages에서 브랜치를 통한 배포를 선택한 뒤 해당 브랜치의 `/(root)`를 지정합니다.
-3. 배포가 완료되면 Pages에 표시되는 주소에서 시작 버튼을 누릅니다. 같은 주소 뒤에 `debug.html`을 붙이면 검증 화면을 열 수 있습니다.
+워크플로는 공유 페이지를 다시 생성한 뒤 Node.js 테스트를 실행합니다. `scripts/stage-pages.mjs`는 `dist/index.html`이 루트에 오도록 실행에 필요한 모듈, 스타일, 데이터, 이미지, 라이선스와 12개 공유 페이지를 별도 폴더로 복사합니다. 문서, 테스트, 디버그 도구, 연출 미리보기와 이전 배경은 사이트에 포함되지 않습니다. 저장소 자체가 공개 상태이면 제외한 파일도 GitHub 저장소에서 열람할 수 있습니다.
 
-실행 시 별도 서버 로직, 패키지 설치, 외부 CDN, API 키가 필요하지 않습니다. 공유 링크는 현재 페이지에서 앱 모듈이 설치된 경로를 기준으로 만듭니다. SNS 미리보기용 절대 주소는 배포 전에 아래 설정을 확인하세요.
+`scripts/verify-pages.py`는 Chromium에서 공개 주소로 가는 요청을 배포 후보 파일로 처리합니다. 12개 밴드별로 검사, 결과 링크 복사, 다른 브라우저 세션에서 열기와 새로고침을 확인합니다. 검증이 실패하면 업로드와 배포를 건너뜁니다. 새 모듈이나 데이터 파일을 추가할 때는 배포 목록도 갱신하세요.
+
+저장소 루트에서 배포 전 검증만 재현하려면 Node.js 22와 Python 3.13을 사용하세요. 다음은 PowerShell 예시입니다.
+
+```powershell
+python -m pip install playwright==1.58.0
+python -m playwright install chromium
+node scripts/build-share.mjs
+node --test dist/tests/*.test.mjs
+$site = node scripts/stage-pages.mjs
+python scripts/verify-pages.py "$site"
+```
 
 ## 결과 링크와 SNS 미리보기
 
-기본 공개 경로는 `https://cmbjp.github.io/bangdream-find-your-band/`입니다. 이 주소에 `dist/` 안의 파일과 폴더를 배포하세요. 저장소 루트에서 다음 명령으로 HTML을 다시 생성할 수 있습니다. 다른 주소로 배포할 때는 실행 전에 환경 변수 `SITE_URL`에 `index.html`이 있는 공개 디렉터리 주소를 지정하세요.
+기본 공개 경로는 `https://cmbjp.github.io/bangdream-find-your-band/`입니다. 저장소 루트에서 다음 명령으로 HTML을 다시 생성할 수 있습니다. 다른 주소로 배포할 때는 워크플로의 `SITE_URL`과 로컬 환경 변수 `SITE_URL`에 `index.html`이 있는 공개 디렉터리 주소를 지정하세요.
 
 ```powershell
 node scripts/build-share.mjs
 ```
 
-- `index.html`이나 밴드 소개가 바뀌면 같은 명령으로 공유 페이지도 갱신하세요. 각 페이지는 같은 앱과 스타일을 불러오며 HTML에 Open Graph와 Twitter Card 정보가 들어 있습니다.
+- 배포 시 `index.html`과 밴드 소개 변경 사항은 공유 페이지에도 자동 반영됩니다. 각 페이지는 같은 앱과 스타일을 불러오며 HTML에 Open Graph와 Twitter Card 정보가 들어 있습니다.
 - 그림, 로고, 제목이나 키워드가 바뀌면 `node scripts/build-share.mjs --images`로 1200×630 JPEG까지 다시 생성하세요. 이미지 재생성에만 Python과 Playwright Chromium, 한글 글꼴이 필요합니다. 완성된 이미지 12개가 `share/`에 포함돼 있습니다.
 - 배포 후 각 `share/<밴드 ID>.html`과 메타데이터의 이미지 주소가 로그인 없이 열리는지 확인하세요. 공동 1위는 기존 결과 화면에서 상세 분석에 사용되는 첫 밴드를 미리보기로 사용합니다.
 - `src/share.mjs`의 18자 코드는 검사와 추천 규칙 버전 각 1자, 최애 1자, 응답 12자, 밴드 ID를 포함해 계산한 CRC-16 검사값 3자로 구성됩니다. 문항당 3비트이며 음악의 ‘잘 모르겠다’는 0입니다. 버전별 밴드 순서와 문항 순서를 유지하세요. 모델 변경 시 버전 코드를 새로 할당하고 이전 코드를 지원하려면 해당 판의 데이터와 계산 규칙도 보존해야 합니다. 현재 지원하지 않는 버전은 결과를 표시하지 않습니다.

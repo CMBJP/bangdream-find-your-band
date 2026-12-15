@@ -1,0 +1,68 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SITE_URL: https://cmbjp.github.io/bangdream-find-your-band/
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Build share pages and run regression tests
+        run: |
+          node scripts/build-share.mjs
+          node --test dist/tests/*.test.mjs
+
+      - name: Stage public files from dist
+        id: stage
+        run: node scripts/stage-pages.mjs
+
+      - name: Check assets, previews and shared results in Chromium
+        env:
+          PAGES_DIR: ${{ steps.stage.outputs.path }}
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+          python scripts/verify-pages.py "$PAGES_DIR"
+
+      - name: Upload verified site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ steps.stage.outputs.path }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
