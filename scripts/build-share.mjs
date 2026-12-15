@@ -10,23 +10,23 @@ if(!['https:','http:'].includes(base.protocol)||base.search||base.hash||base.use
 if(!base.pathname.endsWith('/'))base.pathname+='/';
 const read=path=>readFileSync(new URL(path,root),'utf8');
 const bands=JSON.parse(read('data/bands.json'));
-const shell=read('index.html');
+const shell=read('index.html').replaceAll('\r\n','\n');
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 mkdirSync(new URL('share/',root),{recursive:true});
 
 function page(band) {
-  const url=new URL('share/'+band.id+'.html',base);
-  const image=new URL(band.id+'.jpg',url);
+  const image=new URL('share/'+band.id+'.jpg',base);
   const title=escape(band.name+' · Find Your Band');
   const description=escape(band.theme.title+' — '+band.description);
   const alt=escape(band.name+' 단체 일러스트와 밴드 로고');
+  // Keep the incoming ?r= link as the embed destination. A static og:url would drop it.
   const metadata=`<base href="../">
+<meta name="referrer" content="no-referrer">
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="BanG Dream! — Find Your Band">
-<meta property="og:url" content="${escape(url.href)}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="${escape(image.href)}">

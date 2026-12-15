@@ -628,6 +628,22 @@ legend {
 .winner h3 {
   margin:8px 0;
 }
+.share-preview .preview-name {color:var(--match-accent,var(--lime));font-size:14px}
+.share-preview .winner .winner-info h1 {line-height:1.3;text-wrap:balance;word-break:keep-all}
+.share-preview .winner-info {grid-column:1/-1}
+.share-preview .preview-help {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  word-break:keep-all;
+}
+.share-preview .preview-help h2 {font-size:18px;margin:0}
+.result.share-preview .preview-help p {margin:6px 0 0;text-wrap:pretty}
+.share-preview .preview-help button {flex:none}
+@media(max-width:750px) {
+  .share-preview .preview-help {flex-direction:column;align-items:stretch;gap:16px}
+}
 .winner p,.panel p,.qpanel>p,#debug p,dialog p {
   color:#c0c1be;
   line-height:1.7;

@@ -3,9 +3,9 @@ import {revealFor,reveals} from './reveal-config.mjs';
 import {playReveal} from './reveal.mjs';
 import {recommend} from './scoring.mjs';
 import {opening,mountOpeningMotion,scrollToLineup,tag,icon} from './opening.mjs';
-import {resultView,favoriteBlock} from './result.mjs';
+import {resultView,favoriteBlock,sharePreview} from './result.mjs';
 import {downloadResult} from './result-capture.mjs';
-import {resultLink,readSharedResult} from './share.mjs';
+import {resultLink,shareCode,readSharedResult} from './share.mjs';
 import {mountResultMotion} from './result-motion.mjs';
 import {loadReasonData} from './reasons.mjs';
 import {bindComparisons} from './comparison.mjs';
@@ -47,7 +47,8 @@ function answerScale(isMusic,answer) {
 async function init() {
   const [{model,questions,bands},reasonData]=await Promise.all([loadData(),loadReasonData()]);
   const sharedBand=document.documentElement.dataset.shareBand;
-  const sessionFromLink=()=>readSharedResult(location.hash.slice(1),sharedBand,model,questions,bands);
+  const codeFromLink=()=>shareCode(new URL(location.href));
+  const sessionFromLink=()=>readSharedResult(codeFromLink(),sharedBand,model,questions,bands);
   let session=sharedBand?sessionFromLink():loadSession(model,questions,bands);
   let page=sharedBand?'result':session?.page||'home', result, storageFailed=false, toastTimer;
   const fresh=()=>({version:revision(model),index:0,answers:{},page:'quiz',favorite:''});
@@ -134,7 +135,7 @@ async function init() {
     if(page==='result') {
       result=session&&recommend(session.answers,questions,bands,model);
       if(sharedBand&&result?.rows[0].id!==sharedBand) {
-        main.innerHTML='<section class="panel"><h1>공유 결과를 열 수 없어요</h1><p>링크가 잘렸거나 지원하지 않는 검사 버전이에요. # 뒤의 코드까지 포함된 링크를 확인해 주세요.</p><button class="primary" data-action="try-test">나도 검사하기</button></section>';
+        main.innerHTML=sharePreview(bands.find(b=>b.id===sharedBand),codeFromLink()!==null);
         return;
       }
       main.innerHTML=resultView(result,model,bands,session.favorite,usesNotesLayout(),reasonData,!!sharedBand);
@@ -235,8 +236,9 @@ async function init() {
     }
   });
   if(sharedBand) {
-    // Two links for the same band can differ only in their fragment.
+    // Legacy links for the same band can differ only in their fragment.
     window.addEventListener('hashchange',()=>{
+      if(new URL(location.href).searchParams.has('r'))return;
       session=sessionFromLink();
       render();
       window.scrollTo(0,0);

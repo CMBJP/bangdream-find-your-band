@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {resultLink,readSharedResult} from '../src/share.mjs';
+import {resultLink,shareCode,readSharedResult} from '../src/share.mjs';
 import {recommend} from '../src/scoring.mjs';
-import {resultView} from '../src/result.mjs';
+import {resultView,sharePreview} from '../src/result.mjs';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const [questions,bands,model]=['questions','bands','model'].map(id=>JSON.parse(read('data/'+id+'.json')));
@@ -21,9 +21,13 @@ test('links reproduce scores, ranks, comparisons and reasoning for each band',()
     const result=recommend(answers,questions,bands,model);
     assert.equal(result.rows[0].id,band.id);
     const url=pack({answers,favorite},band.id);
-    assert.equal(url.href.split('#')[0],base+'share/'+band.id+'.html');
-    assert.match(url.hash,/^#[a-zA-Z0-9_-]{18}$/);
-    const saved=unpack(url.hash.slice(1),band.id);
+    const path=base+'share/'+band.id+'.html';
+    assert.equal(url.href.split('?')[0],path);
+    assert.match(url.search,/^\?r=[a-zA-Z0-9_-]{18}$/);
+    assert.equal(url.hash,'');
+    const saved=unpack(shareCode(url),band.id);
+    const old=new URL(path+'#'+url.searchParams.get('r'));
+    assert.deepEqual(unpack(shareCode(old),band.id),saved);
     assert.equal(saved.favorite,favorite);
     assert.deepEqual(saved.answers,answers);
     const restored=recommend(saved.answers,questions,bands,model);
@@ -39,7 +43,7 @@ test('links reproduce scores, ranks, comparisons and reasoning for each band',()
 test('unknown preferences, no favorite, damaged codes and incompatible revisions',()=>{
   const answers=Object.fromEntries(questions.map(q=>[q.id,q.allowUnknown?null:3]));
   const id=recommend(answers,questions,bands,model).rows[0].id;
-  const token=pack({answers,favorite:''},id).hash.slice(1);
+  const token=shareCode(pack({answers,favorite:''},id));
   assert.deepEqual(unpack(token,id).answers,answers);
   assert.equal(unpack(token,id).favorite,'');
   for(let i=0;i<token.length;i++) {
@@ -52,6 +56,33 @@ test('unknown preferences, no favorite, damaged codes and incompatible revisions
   assert.throws(()=>pack({answers,favorite:'missing'},id));
 });
 
+test('a query takes precedence over a fragment and duplicate result parameters fail closed',()=>{
+  // Synthetic legacy fixture: the band's own profile and Roselia as favorite.
+  const code='11EjilTURTUckbsMXz', id='mugendai-mewtype';
+  const parse=suffix=>shareCode(new URL('share/'+id+'.html'+suffix,base));
+  assert.equal(parse('?utm_source=chat'),null);
+  assert.equal(parse('?utm_source=chat#'+code),code);
+  assert.equal(parse('?r='+code+'&utm_source=chat#other'),code);
+  assert.equal(parse('?r=#'+code),'');
+  assert.equal(parse('?r='+code+'&r='+code),'');
+  const legacy=unpack(parse('#'+code),id);
+  assert.equal(legacy.favorite,'roselia');
+  assert.deepEqual(legacy.answers,answersFor(bands.find(b=>b.id===id)));
+  assert.equal(recommend(legacy.answers,questions,bands,model).rows[0].id,id);
+  assert.equal(pack(legacy,id).search,'?r='+code);
+});
+
+test('missing and damaged links show the band, guidance and no personal scores',()=>{
+  for(const band of bands) {
+    const preview=sharePreview(band,false);
+    assert.ok(preview.includes(band.theme.title)&&preview.includes(band.description));
+    assert.match(preview,/원본 링크/);
+    assert.match(sharePreview(band,true),/결과 코드가 손상/);
+    assert.match(preview,/data-action="try-test"/);
+    assert.doesNotMatch(preview,/bigscore|allranks|id="favorite"|data-action="edit"/);
+  }
+});
+
 test('static metadata and illustrations are available without executing scripts',()=>{
   for(const band of bands) {
     const html=read('share/'+band.id+'.html');
@@ -62,10 +93,11 @@ test('static metadata and illustrations are available without executing scripts'
     assert.ok(meta('og:description').includes(band.theme.title));
     assert.equal(meta('twitter:card'),'summary_large_image');
     for(const key of ['title','description','image'])assert.equal(meta('og:'+key),meta('twitter:'+key));
-    const url=new URL(meta('og:url'));
+    assert.doesNotMatch(html,/og:url|twitter:url|rel="canonical"/);
+    assert.equal(meta('referrer'),'no-referrer');
+    const url=new URL(meta('og:image'));
     assert.match(url.protocol,/^https?:$/);
-    assert.ok(url.pathname.endsWith('/share/'+band.id+'.html'));
-    assert.equal(meta('og:image'),new URL(band.id+'.jpg',url).href);
+    assert.ok(url.pathname.endsWith('/share/'+band.id+'.jpg'));
     assert.equal(meta('og:image:width'),'1200');
     assert.equal(meta('og:image:height'),'630');
     const jpeg=readFileSync(new URL('../share/'+band.id+'.jpg',import.meta.url));

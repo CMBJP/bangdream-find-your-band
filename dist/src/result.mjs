@@ -111,12 +111,32 @@ function winnerView(winner,tied,bandNames,points,ourNotes) {
   <div class="bigscore"><small>성향 일치도</small><b>${score(points)}</b><span>/ 100점</span></div>`;
   if(!ourNotes)return tag('ENCORE','YOUR BAND MATCH')+
     `<section class="winner panel">${stageScene(winner)}${info}</section>`;
+  return bandFeature(winner,info);
+}
 
+function bandFeature(winner,info) {
   const scoreLighten=winner.id==='ave-mujica'?'24%':'0%';
   return `<section class="winner-feature" style="--score-lighten:${scoreLighten}">
     ${bandBanner(winner)}
     <div class="winner panel">${info}</div>
   </section>`;
+}
+
+export function sharePreview(band,invalid) {
+  const help=invalid
+    ? '결과 코드가 손상되었거나 지원하지 않는 버전이에요. 친구에게 결과 링크를 다시 복사해 보내 달라고 해 주세요.'
+    : '공유 메시지에 있는 원본 링크를 눌러 주세요. 미리보기에서 열면 개인 결과 코드가 빠질 수 있어요.';
+  const feature=band?bandFeature(band,`<div class="winner-info">
+    <strong class="preview-name">${band.name}</strong>
+    <h1>${band.theme.title}</h1>${bandDetails(band)}
+  </div>`):'';
+  return `<div class="result share-preview" style="--theme:${band?.theme.color??'var(--lime)'}">
+    ${feature}
+    <section class="panel preview-help">
+      <div><h2>${invalid?'공유 결과를 복원할 수 없어요':'친구의 검사 결과가 궁금하다면?'}</h2><p>${help}</p></div>
+      <button class="primary" data-action="try-test">나도 검사하기</button>
+    </section>
+  </div>`;
 }
 
 export function resultView(result,model,bands,favorite,ourNotes=false,reasonData,shared=false) {
@@ -146,6 +166,6 @@ export function resultView(result,model,bands,favorite,ourNotes=false,reasonData
     <button class="secondary" data-action="card">결과 카드 저장</button>
     ${shared?'<button class="secondary" data-action="try-test">나도 검사하기</button>':
       '<button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button>'}
-    <p class="fine">링크를 받은 사람은 24개 문항의 응답과 최애 밴드를 복원할 수 있어요.</p>
+    <p class="fine">링크를 받은 사람은 24개 문항의 응답과 최애 밴드를 복원할 수 있어요. 링크를 열면 결과 코드가 서버 로그에 남을 수 있어요.</p>
   </section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
 }

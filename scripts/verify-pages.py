@@ -3,7 +3,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -73,14 +73,18 @@ def verify(sender, visitor, band, favorite):
     sender.click("[data-action=link]")
     prefix = site + "share/" + band["id"]
     sender.wait_for_function("async prefix => (await navigator.clipboard.readText()).startsWith(prefix)",
-                             arg=prefix + ".html#")
+                             arg=prefix + ".html?r=")
     link = sender.evaluate("navigator.clipboard.readText()")
-    assert len(urlsplit(link).fragment) == 18, link
+    parsed = urlsplit(link)
+    token, = parse_qs(parsed.query)["r"]
+    assert not parsed.fragment and len(token) == 18
 
     visitor.goto(link)
-    for step in ("open", "reload"):
+    for step in ("open", "reload", "legacy"):
         if step == "reload":
             visitor.reload()
+        elif step == "legacy":
+            visitor.goto(prefix + ".html#" + token)
         assert result(visitor) == expected, (band["id"], step)
         assert visitor.locator("#favorite").input_value() == favorite
         assert visitor.locator(".winner-logo").get_attribute("alt") == band["name"]
@@ -88,10 +92,17 @@ def verify(sender, visitor, band, favorite):
         assert visitor.locator("[data-action=try-test]").count() == 1
         assert not visitor.locator("[data-action=edit], .cinema-modal").count()
         assert visitor.evaluate("localStorage.length") == 0
-    assert visitor.locator('meta[property="og:url"]').get_attribute("content") == prefix + ".html"
+    assert not visitor.locator('meta[property="og:url"], link[rel="canonical"]').count()
     for selector in ('meta[property="og:image"]', 'meta[name="twitter:image"]'):
         assert visitor.locator(selector).get_attribute("content") == prefix + ".jpg"
-    print("Verified preview, link and reload:", band["id"])
+    for suffix, hint in [("", "원본 링크"), ("?r=bad", "결과 코드가 손상")]:
+        visitor.goto(prefix + ".html" + suffix)
+        visitor.wait_for_selector(".share-preview")
+        assert hint in visitor.locator(".preview-help").inner_text()
+        assert visitor.locator(".winner-logo").get_attribute("alt") == band["name"]
+        assert not visitor.locator(".bigscore, #allranks, #favorite").count()
+        assert visitor.evaluate("localStorage.length") == 0
+    print("Verified query, reload, legacy link and band preview:", band["id"])
 
 
 with sync_playwright() as playwright:

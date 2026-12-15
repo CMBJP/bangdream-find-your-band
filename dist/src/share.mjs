@@ -30,12 +30,20 @@ export function resultLink(session,winner,model,questions,base=new URL('../',imp
   });
   for(let i=0;i<values.length;i+=2)payload+=alphabet[(values[i]<<3)|values[i+1]];
   const url=new URL('share/'+winner+'.html',base);
-  url.hash=payload+checksum(winner+payload);
+  url.searchParams.set('r',payload+checksum(winner+payload));
   return url.href;
 }
 
+// A missing code opens the band profile. Empty or ambiguous codes are invalid.
+// Old links used the fragment, which some embed links drop.
+export function shareCode(url) {
+  const codes=url.searchParams.getAll('r');
+  if(codes.length)return codes.length===1?codes[0]:'';
+  return url.hash.slice(1)||null;
+}
+
 export function readSharedResult(token,winner,model,questions,bands) {
-  if(!/^[A-Za-z0-9_-]{18}$/.test(token)||!bands.some(b=>b.id===winner))return null;
+  if(typeof token!=='string'||!/^[A-Za-z0-9_-]{18}$/.test(token)||!bands.some(b=>b.id===winner))return null;
   const payload=token.slice(0,-3);
   if(checksum(winner+payload)!==token.slice(-3))return null;
   if(payload.slice(0,2)!==versions[revision(model)]||questions.length!==24)return null;
