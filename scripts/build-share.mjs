@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {bandBanner} from '../dist/src/band-profile.mjs';
@@ -15,10 +16,14 @@ const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').repla
 mkdirSync(new URL('share/',root),{recursive:true});
 
 function page(band) {
-  const image=new URL('share/'+(band?.id??'home')+'.jpg',base);
+  // Embeds can cache the image independently of the result page.
+  const file='share/'+(band?.id??'home')+'.jpg';
+  const image=new URL(file,base);
+  const version=createHash('sha256').update(readFileSync(new URL(file,root))).digest('hex').slice(0,12);
+  image.searchParams.set('v',version);
   const title=escape(band ? band.name+' · Find Your Band | 비공식 팬 테스트'
     : 'Find Your Band | 비공식 뱅드림 밴드 성향 테스트');
-  const description=escape(band ? '뱅드림 비공식 팬 프로젝트의 추천 결과입니다. '+band.theme.title+' — '+band.description
+  const description=escape(band ? band.theme.title+' — '+band.description
     : '나와 가장 잘 어울리는 뱅드림 밴드를 찾아보세요. 팬이 만든 비공식 밴드 성향 테스트입니다.');
   const alt=escape(band ? band.name+' 단체 일러스트와 밴드 로고 · 비공식 팬 프로젝트'
     : 'Find Your Band · 비공식 뱅드림 밴드 성향 테스트');

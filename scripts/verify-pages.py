@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -51,6 +52,15 @@ def result(page):
     }""")
 
 
+def verify_preview_image(page, slug):
+    path = f"share/{slug}.jpg"
+    version = sha256(files[path].read_bytes()).hexdigest()[:12]
+    url = f"{site}{path}?v={version}"
+    for selector in ('meta[property="og:image"]', 'meta[name="twitter:image"]'):
+        assert page.locator(selector).get_attribute("content") == url
+    page.evaluate("url => { const image = new Image(); image.src = url; return image.decode() }", url)
+
+
 def verify(sender, visitor, band, favorite):
     # Reverse-code the band's own profile to exercise all 24 questions through the UI.
     answers = []
@@ -93,8 +103,7 @@ def verify(sender, visitor, band, favorite):
         assert not visitor.locator("[data-action=edit], .cinema-modal").count()
         assert visitor.evaluate("localStorage.length") == 0
     assert not visitor.locator('meta[property="og:url"], link[rel="canonical"]').count()
-    for selector in ('meta[property="og:image"]', 'meta[name="twitter:image"]'):
-        assert visitor.locator(selector).get_attribute("content") == prefix + ".jpg"
+    verify_preview_image(visitor, band["id"])
     for suffix, hint in [("", "원본 링크"), ("?r=bad", "결과 코드가 손상")]:
         visitor.goto(prefix + ".html" + suffix)
         visitor.wait_for_selector(".share-preview")
@@ -113,7 +122,7 @@ with sync_playwright() as playwright:
         sender.goto(site)
         sender.wait_for_selector(".hero")
         assert sender.locator('meta[property="og:url"]').get_attribute("content") == site
-        assert sender.locator('meta[property="og:image"]').get_attribute("content") == site + "share/home.jpg"
+        verify_preview_image(sender, "home")
         for theme, width in (("garupa", 360), ("our-notes", 1440)):
             sender.set_viewport_size({"width": width, "height": 850})
             sender.click(f'[data-theme-choice="{theme}"]')

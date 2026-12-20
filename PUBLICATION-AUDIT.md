@@ -82,7 +82,7 @@
 | 항목 | 메인 | 12개 결과 페이지 |
 |---|---|---|
 | HTML title, og:title, twitter:title | Find Your Band와 비공식 뱅드림 테스트 | 밴드명과 비공식 팬 테스트 |
-| meta description, og:description, twitter:description | 24개 질문과 팬 제작 안내 | 비공식 프로젝트, 밴드별 제목과 설명 |
+| meta description, og:description, twitter:description | 테스트 소개와 팬 제작 안내 | 밴드별 제목과 설명 |
 | og:image, twitter:image | `share/home.jpg` | `share/<ID>.jpg` |
 | og:url | 공개 루트 절대 주소 | 개인 결과 쿼리가 고정 주소로 대체될 위험 때문에 기존처럼 생략. 플랫폼별 미리보기 차이 가능 |
 | twitter:card | summary_large_image | summary_large_image |

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {resultLink,shareCode,readSharedResult} from '../src/share.mjs';
 import {recommend} from '../src/scoring.mjs';
 import {resultView,sharePreview} from '../src/result.mjs';
@@ -84,6 +85,8 @@ test('missing and damaged links show the band, guidance and no personal scores',
 });
 
 test('home and result links identify the fan project without running JavaScript',()=>{
+  const base=new URL(process.env.SITE_URL||'https://cmbjp.github.io/bangdream-find-your-band/');
+  if(!base.pathname.endsWith('/'))base.pathname+='/';
   for(const path of ['index.html',...bands.map(b=>'share/'+b.id+'.html')]) {
     const html=read(path);
     const meta=key=>{
@@ -92,17 +95,20 @@ test('home and result links identify the fan project without running JavaScript'
       return tags[0][1];
     };
     assert.match(meta('og:title'),/비공식/);
-    assert.match(meta('description'),/비공식/);
     assert.ok(html.includes('<title>'+meta('og:title')+'</title>'));
     assert.equal(meta('og:description'),meta('description'));
     assert.equal(meta('twitter:card'),'summary_large_image');
     for(const key of ['title','description','image'])assert.equal(meta('twitter:'+key),meta('og:'+key));
+    const file=path==='index.html'?'share/home.jpg':path.replace('.html','.jpg');
+    const jpeg=readFileSync(new URL('../'+file,import.meta.url));
+    const version=createHash('sha256').update(jpeg).digest('hex').slice(0,12);
+    assert.equal(meta('og:image'),new URL(file+'?v='+version,base).href);
     assert.equal((html.match(/<footer>/g)||[]).length,1);
     assert.match(html,/비영리·비공식 팬 프로젝트/);
     assert.match(html,/©BanG Dream! Project/);
     if(path==='index.html') {
-      assert.match(meta('og:url'),/^https?:\/\/[^?#]+\/$/);
-      assert.equal(meta('og:image'),new URL('share/home.jpg',meta('og:url')).href);
+      assert.match(meta('description'),/비공식/);
+      assert.equal(meta('og:url'),base.href);
       assert.doesNotMatch(html,/data-share-band|<base /);
     }
   }
@@ -115,7 +121,7 @@ test('static metadata and illustrations are available without executing scripts'
     assert.ok(html.includes('data-share-band="'+band.id+'"'));
     assert.ok(html.includes('<base href="../">'));
     assert.ok(meta('og:title').includes(band.name));
-    assert.ok(meta('og:description').includes(band.theme.title));
+    assert.equal(meta('og:description'),band.theme.title+' — '+band.description);
     assert.equal(meta('twitter:card'),'summary_large_image');
     for(const key of ['title','description','image'])assert.equal(meta('og:'+key),meta('twitter:'+key));
     assert.doesNotMatch(html,/og:url|twitter:url|rel="canonical"/);

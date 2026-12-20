@@ -37,6 +37,8 @@ python scripts/verify-pages.py "$site"
 
 ## 결과 링크와 SNS 미리보기
 
+메인과 밴드별 `og:image`, `twitter:image`에는 JPEG 내용에서 계산한 버전(`?v=…`)을 붙입니다. 이미지 파일을 바꾼 뒤에는 공유 HTML도 다시 생성하세요. 이미 게시한 메시지는 서비스의 페이지 캐시에 따라 이전 미리보기를 유지할 수 있습니다. 결과 링크의 `?r=` 형식은 그대로 유지합니다.
+
 기본 공개 경로는 `https://cmbjp.github.io/bangdream-find-your-band/`입니다. 저장소 루트에서 다음 명령으로 HTML을 다시 생성할 수 있습니다. 다른 주소로 배포할 때는 워크플로의 `SITE_URL`과 로컬 환경 변수 `SITE_URL`에 `index.html`이 있는 공개 디렉터리 주소를 지정하세요.
 
 ```powershell
