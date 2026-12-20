@@ -76,6 +76,7 @@ async function init() {
   function dialog(html,showThemeChoice=false) {
     modal.querySelector('[data-theme-choice]').hidden=!showThemeChoice||!usesNotesLayout();
     document.querySelector('#modalbody').innerHTML=html;
+    modal.setAttribute('aria-label',modal.querySelector('h2').textContent);
     if(!modal.open)modal.showModal();
   }
   async function shareResult(native) {
@@ -83,7 +84,7 @@ async function init() {
     try {url=resultLink(session,result.rows[0].id,model,questions);}
     catch {notify('이 결과의 공유 링크를 만들 수 없어요.');return;}
     if(native&&navigator.share) {
-      const data={title:result.rows[0].name+' · Find Your Band',url};
+      const data={title:result.rows[0].name+' · Find Your Band | 비공식 팬 테스트',url};
       try {
         if(!navigator.canShare||navigator.canShare(data)) {
           await navigator.share(data);
@@ -193,6 +194,11 @@ async function init() {
       return;
     }
     switch(action){
+      case 'copyright':
+        // WebKit does not focus buttons on pointer clicks. Give the dialog a return target.
+        button.focus({preventScroll:true});
+        dialog(document.querySelector('#copyright').innerHTML);
+        break;
       case 'try-test':location.assign(new URL('../#start',import.meta.url));break;
       case 'home':
       case 'lineup':

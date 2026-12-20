@@ -15,18 +15,21 @@ const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').repla
 mkdirSync(new URL('share/',root),{recursive:true});
 
 function page(band) {
-  const image=new URL('share/'+band.id+'.jpg',base);
-  const title=escape(band.name+' · Find Your Band');
-  const description=escape(band.theme.title+' — '+band.description);
-  const alt=escape(band.name+' 단체 일러스트와 밴드 로고');
+  const image=new URL('share/'+(band?.id??'home')+'.jpg',base);
+  const title=escape(band ? band.name+' · Find Your Band | 비공식 팬 테스트'
+    : 'Find Your Band | 비공식 뱅드림 밴드 성향 테스트');
+  const description=escape(band ? '뱅드림 비공식 팬 프로젝트의 추천 결과입니다. '+band.theme.title+' — '+band.description
+    : '나와 가장 잘 어울리는 뱅드림 밴드를 찾아보세요. 팬이 만든 비공식 밴드 성향 테스트입니다.');
+  const alt=escape(band ? band.name+' 단체 일러스트와 밴드 로고 · 비공식 팬 프로젝트'
+    : 'Find Your Band · 비공식 뱅드림 밴드 성향 테스트');
   // Keep the incoming ?r= link as the embed destination. A static og:url would drop it.
-  const metadata=`<base href="../">
+  const metadata=`${band?'<base href="../">':'<meta property="og:url" content="'+escape(base.href)+'">'}
 <meta name="referrer" content="no-referrer">
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:site_name" content="BanG Dream! — Find Your Band">
+<meta property="og:site_name" content="Find Your Band · 비공식 팬 프로젝트">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="${escape(image.href)}">
@@ -41,8 +44,10 @@ function page(band) {
 <meta name="twitter:image:alt" content="${alt}">
 `;
   // Keep the original shell and modules. Only the public band metadata is static.
-  return shell.replace('<html ',`<html data-share-band="${band.id}" `)
-    .replace(/<title>.*?<\/title>/,()=>metadata)
+  const html=shell.replace(/<!-- share metadata -->[\s\S]*?<!-- \/share metadata -->/,
+    ()=>'<!-- share metadata -->\n'+metadata+'<!-- /share metadata -->');
+  if(!band)return html;
+  return html.replace('<html ',`<html data-share-band="${band.id}" `)
     .replace('테스트를 준비하고 있어요.','공유한 결과를 열고 있어요.');
 }
 
@@ -54,5 +59,7 @@ if(process.argv.includes('--images')) {
   execFileSync(process.env.PYTHON||'python',[fileURLToPath(new URL('render-share.py',import.meta.url))],
     {input:JSON.stringify(cards),stdio:['pipe','inherit','inherit']});
 }
+const home=page();
+if(home!==shell)writeFileSync(new URL('index.html',root),home);
 for(const band of bands)writeFileSync(new URL('share/'+band.id+'.html',root),page(band));
 console.log('Generated',bands.length,'share pages for',base.href);

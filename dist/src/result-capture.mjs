@@ -30,6 +30,10 @@ function snapshot(result,originals) {
   const copy=result.cloneNode(true);
   finishScores(copy);
   copy.querySelector(':scope > .actions')?.remove();
+  const credit=document.createElement('small');
+  credit.className='capture-credit';
+  credit.textContent='Unofficial Fan Project · ©BanG Dream! Project';
+  copy.append(credit);
   // Hidden rankings and graphs shouldn't load or inflate the snapshot.
   for(const details of copy.querySelectorAll('details:not([open])')) {
     details.replaceChildren(details.querySelector('summary'));

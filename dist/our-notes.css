@@ -30,7 +30,7 @@
   .navwrap nav .on,.navwrap nav [data-action]:focus-visible {color:#c6faff}
   .navwrap .themes {background:#43567b;box-shadow:inset 0 0 0 1px #7689b878}
   footer {color:#b9c3dc;border-top-color:#454e6c;line-height:15px}
-  footer>span,.sub,.scene-caption,.specbar,.cta svg,.quiz>.stage,.qpanel>p {display:none}
+  .sub,.scene-caption,.specbar,.cta svg,.quiz>.stage,.qpanel>p {display:none}
 
   .primary,.secondary,select,textarea {
     border-radius:var(--radius);
@@ -374,7 +374,8 @@
 
   @media(max-width:1050px) {
     --inset:26px;
-    .brand small {display:none}
+    .brand>span {flex-direction:column;align-items:flex-start;gap:2px}
+    .brand small {border:0;padding:0;font-size:11px}
     .navwrap nav [data-action] {padding-inline:10px}
     .hero {min-height:400px;padding-block:40px}
     .hero::before {background-position:left 20%}

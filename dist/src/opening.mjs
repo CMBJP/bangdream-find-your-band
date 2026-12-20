@@ -71,7 +71,7 @@ export function mountOpeningMotion(root,entry,seen) {
 export function opening(bands,session,ourNotes=false) {
   const saved=!!session && Object.keys(session.answers).length>0;
   return `<section class="hero">
-    <div class="hero-copy"><p class="hero-label"><span>✦</span> BanG Dream! <i></i> 팬메이드 밴드 테스트</p>
+    <div class="hero-copy"><p class="hero-label"><span>✦</span> BanG Dream! <i></i> 밴드 성향 테스트</p>
     <h1>Find Your<br><em>Band<span>✧</span></em></h1>
     <p class="intro">나와 가장 잘 어울리는 뱅드림 밴드는?</p>
     <p class="sub">가치관과 팀 스타일, 음악 취향으로 만나는 나의 밴드.</p>

@@ -112,6 +112,21 @@ with sync_playwright() as playwright:
     try:
         sender.goto(site)
         sender.wait_for_selector(".hero")
+        assert sender.locator('meta[property="og:url"]').get_attribute("content") == site
+        assert sender.locator('meta[property="og:image"]').get_attribute("content") == site + "share/home.jpg"
+        for theme, width in (("garupa", 360), ("our-notes", 1440)):
+            sender.set_viewport_size({"width": width, "height": 850})
+            sender.click(f'[data-theme-choice="{theme}"]')
+            assert sender.locator("footer").count() == 1
+            assert sender.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            sender.click('[data-action="copyright"]')
+            assert "Bushiroad" in sender.inner_text("#modalbody")
+            assert sender.locator("#modalbody a").evaluate("a => a.href") == site + "assets/lucide-LICENSE.txt"
+            sender.keyboard.press("Escape")
+            sender.wait_for_function("document.activeElement.dataset.action === 'copyright'")
+        sender.click('[data-action="start"]')
+        assert sender.locator("footer").is_hidden()
+        sender.click('[data-action="prev"]')
         sender.evaluate("Promise.all([...document.images].map(i => i.decode()))")
         # Include inactive theme backgrounds, fallback artwork and every OG JPEG.
         images = [site + path for path, file in files.items()

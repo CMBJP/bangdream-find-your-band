@@ -15,7 +15,7 @@ const styles=['style.css','our-notes.css','garupa.css','reveal.css'];
 const modules=['app','band-profile','comparison','opening','reasons','result','result-capture',
   'result-motion','reveal','reveal-config','reveal-light','scoring','share','shared','stage'];
 const data=['bands','common_interpretations','interpretations','model','questions'];
-const files=new Set(['index.html',...styles,'assets/lucide-LICENSE.txt',
+const files=new Set(['index.html','share/home.jpg',...styles,'assets/lucide-LICENSE.txt',
   ...modules.map(name=>'src/'+name+'.mjs'),...data.map(name=>'data/'+name+'.json')]);
 
 function image(src) {

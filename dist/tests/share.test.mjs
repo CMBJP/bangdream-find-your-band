@@ -83,6 +83,31 @@ test('missing and damaged links show the band, guidance and no personal scores',
   }
 });
 
+test('home and result links identify the fan project without running JavaScript',()=>{
+  for(const path of ['index.html',...bands.map(b=>'share/'+b.id+'.html')]) {
+    const html=read(path);
+    const meta=key=>{
+      const tags=[...html.matchAll(new RegExp('<meta (?:property|name)="'+key+'" content="([^"]+)">','g'))];
+      assert.equal(tags.length,1,path+' '+key);
+      return tags[0][1];
+    };
+    assert.match(meta('og:title'),/비공식/);
+    assert.match(meta('description'),/비공식/);
+    assert.ok(html.includes('<title>'+meta('og:title')+'</title>'));
+    assert.equal(meta('og:description'),meta('description'));
+    assert.equal(meta('twitter:card'),'summary_large_image');
+    for(const key of ['title','description','image'])assert.equal(meta('twitter:'+key),meta('og:'+key));
+    assert.equal((html.match(/<footer>/g)||[]).length,1);
+    assert.match(html,/비영리·비공식 팬 프로젝트/);
+    assert.match(html,/©BanG Dream! Project/);
+    if(path==='index.html') {
+      assert.match(meta('og:url'),/^https?:\/\/[^?#]+\/$/);
+      assert.equal(meta('og:image'),new URL('share/home.jpg',meta('og:url')).href);
+      assert.doesNotMatch(html,/data-share-band|<base /);
+    }
+  }
+});
+
 test('static metadata and illustrations are available without executing scripts',()=>{
   for(const band of bands) {
     const html=read('share/'+band.id+'.html');
