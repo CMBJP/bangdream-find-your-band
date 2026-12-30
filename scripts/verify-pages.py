@@ -114,6 +114,72 @@ def verify(sender, visitor, band, favorite):
     print("Verified query, reload, legacy link and band preview:", band["id"])
 
 
+def verify_lineup(page):
+    page.bring_to_front()
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(site)
+    page.click('[data-action="start"]')
+    page.click('.circle-choice input')
+    page.click('[data-action="next"]')
+    page.click('nav [data-action="lineup"]')
+    storage = "() => [JSON.stringify(localStorage), JSON.stringify(sessionStorage)]"
+    scroll = "() => [scrollY, document.querySelector('#lineup-modal').scrollTop]"
+    for i, band in enumerate(bands):
+        mobile = i % 2 == 0
+        theme = "garupa" if i % 4 < 2 else "our-notes"
+        page.set_viewport_size({"width": 360, "height": 340} if mobile else {"width": 1440, "height": 850})
+        page.click(f'[data-theme-choice="{theme}"]')
+        page.click(f'[data-band="{band["id"]}"]')
+        button = page.locator("[data-preview]")
+        assert button.inner_text() == "▶ 연출 및 결과 미리보기"
+        button.scroll_into_view_if_needed()
+        assert button.is_visible()
+        assert page.locator("#lineup-modal").evaluate("el => el.scrollWidth <= el.clientWidth")
+        before, position = page.evaluate(storage), page.evaluate(scroll)
+        assert not mobile or position[1] > 0
+        button.evaluate("el => {el.click(); el.click()}")
+        assert page.locator(".cinema-modal").count() == 1
+        page.wait_for_function("""async id => {
+            const {reveals} = await import('./src/reveal-config.mjs');
+            return document.querySelector('.cinema .mark')?.src === reveals[id].logo &&
+                   document.querySelector('.cinema .line')?.textContent === reveals[id].line;
+        }""", arg=band["id"])
+        # Let one reveal complete naturally, then exercise the skip path.
+        if i:
+            page.click(".cinema-skip")
+        page.wait_for_selector(".cinema-modal", state="detached")
+        assert page.locator(".band-preview .winner-logo").get_attribute("alt") == band["name"]
+        assert page.locator(".ranks [data-logo]").first.get_attribute("data-logo") == band["id"]
+        assert page.locator(".reason-description").count() >= 2
+        assert page.locator(".area").count() == 3
+        assert page.locator('[data-result-panel="comparison"] + [data-result-panel="favorite"]').count() == 1
+        assert not page.locator(".band-preview .actions").count()
+        assert page.locator(".band-preview").evaluate("el => el.scrollWidth <= el.clientWidth")
+        for group in "TMV":
+            page.click(f'#compare-recommended-{group}')
+            assert page.locator(".radar").is_visible()
+        page.select_option("#favorite", bands[(i+1) % len(bands)]["id"])
+        assert page.locator("#favorite-info .comparison").count() == 1
+        assert page.locator("[data-exit]").bounding_box()["y"] < 120
+        if i == 0:
+            page.click("[data-replay]")
+            page.click(".cinema-skip")
+            assert page.locator(".band-preview").evaluate("el => el.scrollTop") == 0
+        if mobile:
+            page.go_back()
+        else:
+            page.click("[data-exit]")
+        page.wait_for_selector("#lineup-modal[open]")
+        assert page.evaluate(scroll) == position
+        assert page.evaluate(storage) == before
+        assert button.get_attribute("data-preview") == band["id"]
+        page.click("#lineup-modal .secondary")
+        print("Verified lineup preview:", band["id"])
+    page.click('[data-action="resume"]')
+    assert "02 / 24" in page.inner_text(".quiz .eyebrow")
+    page.context.close()
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     sender, visitor = new_page(browser), new_page(browser)
@@ -147,6 +213,7 @@ with sync_playwright() as playwright:
           if (url.includes('/share/') && (image.naturalWidth !== 1200 || image.naturalHeight !== 630))
             throw Error('Wrong OG size: ' + url);
         }))""", images)
+        verify_lineup(new_page(browser))
         for i, band in enumerate(bands):
             verify(sender, visitor, band, bands[(i+1) % len(bands)]["id"])
         unused = set(files) - requested - {"assets/lucide-LICENSE.txt"}

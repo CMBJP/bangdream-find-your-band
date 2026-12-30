@@ -32,6 +32,9 @@ export function lineupProfile(band) {
         <h2 id="lineup-title"><span class="visually-hidden">${band.name} · </span>${band.theme.title}</h2>
         ${bandDetails(band)}
       </div>
-      <form method="dialog"><button autofocus>닫기</button></form>
+      <form method="dialog">
+        <button type="button" class="primary" data-preview="${band.id}">▶ 연출 및 결과 미리보기</button>
+        <button class="secondary" autofocus>닫기</button>
+      </form>
     </div>`;
 }

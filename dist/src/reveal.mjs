@@ -168,4 +168,6 @@ export function playReveal(config,showResult) {
     console.warn('밴드 연출을 생략합니다.',error);
     finish();
   }
+  // Leaving a preview via history must also cancel a pending frame or crossfade.
+  return cleanup;
 }

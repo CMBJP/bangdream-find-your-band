@@ -10,6 +10,7 @@ import {mountResultMotion} from './result-motion.mjs';
 import {loadReasonData} from './reasons.mjs';
 import {bindComparisons} from './comparison.mjs';
 import {stageScene,sceneFor} from './stage.mjs';
+import {openBandPreview} from './band-preview.mjs';
 import {lineupProfile} from './band-profile.mjs';
 const main=document.querySelector('#app'), modal=document.querySelector('#modal');
 const lineupModal=document.querySelector('#lineup-modal');
@@ -46,6 +47,12 @@ function answerScale(isMusic,answer) {
 
 async function init() {
   const [{model,questions,bands},reasonData]=await Promise.all([loadData(),loadReasonData()]);
+  lineupModal.addEventListener('click',event=>{
+    const button=event.target.closest('[data-preview]');
+    if(!button||!lineupModal.open)return;
+    const band=bands.find(b=>b.id===button.dataset.preview);
+    openBandPreview(lineupModal,band,bands,model,reasonData,usesNotesLayout());
+  });
   const sharedBand=document.documentElement.dataset.shareBand;
   const codeFromLink=()=>shareCode(new URL(location.href));
   const sessionFromLink=()=>readSharedResult(codeFromLink(),sharedBand,model,questions,bands);
@@ -139,7 +146,7 @@ async function init() {
         main.innerHTML=sharePreview(bands.find(b=>b.id===sharedBand),codeFromLink()!==null);
         return;
       }
-      main.innerHTML=resultView(result,model,bands,session.favorite,usesNotesLayout(),reasonData,!!sharedBand);
+      main.innerHTML=resultView(result,model,bands,session.favorite,usesNotesLayout(),reasonData,sharedBand?'shared':'personal');
       resultMotion=mountResultMotion(main.querySelector('.result'),seen);
     }
   }
@@ -165,7 +172,7 @@ async function init() {
       cueTimer=setTimeout(()=>go('result'),2100);
     },2600);
   }
-  document.addEventListener('change',e=>{
+  main.addEventListener('change',e=>{
     if(e.target.name==='answer'&&page==='quiz'){
       const q=questions[session.index];session.answers[q.id]=e.target.value==='null'?null:Number(e.target.value);
       const picked=main.querySelector('.picked');if(picked)picked.textContent=bipolar[session.answers[q.id]-1];

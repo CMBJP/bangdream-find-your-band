@@ -33,7 +33,7 @@ test('links reproduce scores, ranks, comparisons and reasoning for each band',()
     assert.deepEqual(saved.answers,answers);
     const restored=recommend(saved.answers,questions,bands,model);
     assert.deepEqual(restored,result);
-    const view=(data,shared)=>resultView(data,model,bands,favorite,true,undefined,shared);
+    const view=(data,shared)=>resultView(data,model,bands,favorite,true,undefined,shared?'shared':'personal');
     const html=view(restored,true);
     assert.equal(html.split('<section class="actions"')[0],view(result,false).split('<section class="actions"')[0]);
     assert.doesNotMatch(html,/data-action="(edit|restart)"/);

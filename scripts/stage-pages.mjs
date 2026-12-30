@@ -12,7 +12,7 @@ const bands=JSON.parse(read('data/bands.json'));
 if(bands.length!==12||new Set(bands.map(b=>b.id)).size!==12)throw Error('Expected 12 distinct bands');
 
 const styles=['style.css','our-notes.css','garupa.css','reveal.css'];
-const modules=['app','band-profile','comparison','opening','reasons','result','result-capture',
+const modules=['app','band-preview','band-profile','comparison','opening','reasons','result','result-capture',
   'result-motion','reveal','reveal-config','reveal-light','scoring','share','shared','stage'];
 const data=['bands','common_interpretations','interpretations','model','questions'];
 const files=new Set(['index.html','share/home.jpg',...styles,'assets/lucide-LICENSE.txt',

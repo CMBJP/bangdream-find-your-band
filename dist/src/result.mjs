@@ -139,7 +139,7 @@ export function sharePreview(band,invalid) {
   </div>`;
 }
 
-export function resultView(result,model,bands,favorite,ourNotes=false,reasonData,shared=false) {
+export function resultView(result,model,bands,favorite,ourNotes=false,reasonData,mode='personal') {
   const bandById=id=>bands.find(b=>b.id===id);
   const top=result.rows[0], winner=bandById(top.id), names=ids=>ids.map(id=>bandById(id).name).join(' · ');
   const tied=result.rows.filter(x=>x.rank===1), near=result.nearTop.filter(id=>!tied.some(x=>x.id===id));
@@ -153,19 +153,19 @@ export function resultView(result,model,bands,favorite,ourNotes=false,reasonData
   <section class="panel" data-result-panel="areas"><h2>${ourNotes?'세 가지 관점에서 바라본 나':'영역별 1위'}</h2>${areaView(result,bandById,ourNotes)}</section></div>
   <section class="panel" data-result-panel="ranks"><h2>${ourNotes?'나와 비슷한 밴드':'종합 추천 TOP 3'}</h2>
     ${rankList(result.rows.filter(r=>r.rank<=3),result.rows,bandById,ourNotes)}
-    <details id="allranks"><summary>12개 밴드 전체 순위</summary><div class="rank-content">${rankList(result.rows,result.rows,bandById,ourNotes)}</div></details>
+    <details id="allranks"><summary>${bands.length}개 밴드 전체 순위</summary><div class="rank-content">${rankList(result.rows,result.rows,bandById,ourNotes)}</div></details>
   </section>
   <section class="panel" data-result-panel="comparison"><h2>나와 추천 밴드의 성향 비교</h2><p>나의 성향과 추천 밴드의 특징을 비교해 보세요.</p>
     ${comparisonChart(model,result.profile,winner,'recommended')}
   </section>
   <section class="panel after" data-result-panel="favorite"><h2>내 최애 밴드는 어디쯤일까?</h2><label for="favorite">최애 밴드</label><select id="favorite"><option value="">밴드를 선택하세요</option>${bands.map(b=>`<option value="${b.id}" ${favorite===b.id?'selected':''}>${b.name}</option>`).join('')}</select><div id="favorite-info">${favoriteBlock(bands,result,model,favorite)}</div></section>
-  <section class="actions" aria-label="결과 공유 및 검사">
+  ${mode==='preview'?'':`<section class="actions" aria-label="결과 공유 및 검사">
     <button class="primary" data-action="link">결과 링크 복사</button>
     <button class="primary" data-action="share">결과 공유하기</button>
     <button class="secondary" data-action="copy">결과 요약 복사</button>
     <button class="secondary" data-action="card">결과 카드 저장</button>
-    ${shared?'<button class="secondary" data-action="try-test">나도 검사하기</button>':
+    ${mode==='shared'?'<button class="secondary" data-action="try-test">나도 검사하기</button>':
       '<button class="secondary" data-action="edit">답변 수정</button><button class="secondary" data-action="restart">다시 검사</button>'}
     <p class="fine">결과 링크에는 24개 응답과 최애 밴드를 복원할 수 있는 코드가 들어 있어요. 이 코드는 서버 로그에 남을 수 있어요. 순위와 점수만 공개하려면 ‘결과 요약 복사’를 이용하세요.</p>
-  </section><p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
+  </section>`}<p class="fine">성향 일치도는 팬 해석에 기반한 오락용 추천 점수예요. 실제 확률이나 심리학적으로 검증된 적합도를 뜻하지 않아요.</p></div>`;
 }
